@@ -92,16 +92,30 @@ export function PublicPropertyDetail({ slug }: { slug: string }) {
     : 0;
 
   return (
-    <PublicContainer>
-      <Link
-        href="/properties"
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-primary"
-      >
-        <ArrowLeft className="size-3.5" aria-hidden />
-        All properties
-      </Link>
+    <section className="relative overflow-hidden bg-[#FBF8F5]">
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="absolute inset-0 opacity-60"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 1px 1px rgba(92, 58, 58, 0.07) 1px, transparent 0)",
+            backgroundSize: "24px 24px",
+          }}
+        />
+        <div className="absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
+        <div className="absolute top-10 -left-10 h-52 w-52 rounded-full bg-[#D2A09F]/20 blur-3xl" />
+        <div className="absolute -right-10 bottom-8 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
+      </div>
+      <PublicContainer className="relative">
+        <Link
+          href="/properties"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-primary"
+        >
+          <ArrowLeft className="size-3.5" aria-hidden />
+          All properties
+        </Link>
 
-      <div className="mt-5">
+        <div className="mt-5">
         <PublicPageHeading
           eyebrow={`${property.city}, ${property.province}`}
           title={property.name}
@@ -243,7 +257,8 @@ export function PublicPropertyDetail({ slug }: { slug: string }) {
             booking holds, and rooms blocked for maintenance.
           </p>
         </aside>
-      </div>
-    </PublicContainer>
+        </div>
+      </PublicContainer>
+    </section>
   );
 }

@@ -55,18 +55,34 @@ export default function HomePage() {
         </PublicContainer>
       </section>
 
-      <section>
-        <PublicContainer padding={false} className="py-16">
-          <div className="overflow-hidden rounded-card bg-primary px-6 py-10 text-white sm:px-10 sm:py-12">
+      <section className="relative overflow-hidden border-y border-line bg-[#FBF8F5]">
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div
+            className="absolute inset-0 opacity-60"
+            style={{
+              backgroundImage:
+                "radial-gradient(circle at 1px 1px rgba(92, 58, 58, 0.07) 1px, transparent 0)",
+              backgroundSize: "24px 24px",
+            }}
+          />
+          <div className="absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
+          <div className="absolute top-10 -left-10 h-52 w-52 rounded-full bg-[#D2A09F]/20 blur-3xl" />
+          <div className="absolute -right-10 bottom-8 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
+        </div>
+        <PublicContainer padding={false} className="relative py-16">
+          <div className="rounded-card px-6 py-10 sm:px-10 sm:py-12">
             <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
               <div>
-                <p className="text-[11px] font-semibold tracking-[0.16em] text-white/55 uppercase">
+                <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">
                   Ready when you are
                 </p>
-                <h2 className="mt-2 max-w-xl text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
-                  Find your dates. We&apos;ll take care of the rest.
+                <h2 className="mt-4 max-w-xl text-balance text-4xl font-semibold tracking-[-0.03em] text-ink sm:text-5xl">
+                  Find your dates.{" "}
+                  <span className="font-heading font-medium italic text-primary">
+                    We&apos;ll take care of the rest.
+                  </span>
                 </h2>
-                <p className="mt-2 max-w-lg text-sm leading-6 text-white/70">
+                <p className="mt-4 max-w-lg text-base leading-8 text-muted sm:text-lg">
                   Compare room types across the collection and book in a few
                   minutes. Full payment and deposit options are available.
                 </p>
@@ -75,15 +91,20 @@ export default function HomePage() {
                 <Link
                   href="/search"
                   className={buttonStyles({
-                    variant: "secondary",
+                    variant: "primary",
                     size: "lg",
+                    className: "text-base sm:text-lg",
                   })}
                 >
                   Check availability
                 </Link>
                 <Link
                   href="/check-in"
-                  className="inline-flex h-11 items-center justify-center rounded-control border border-white/30 px-5 text-sm font-medium text-white transition-colors hover:bg-white/10"
+                  className={buttonStyles({
+                    variant: "secondary",
+                    size: "lg",
+                    className: "text-base sm:text-lg",
+                  })}
                 >
                   I have a booking
                 </Link>

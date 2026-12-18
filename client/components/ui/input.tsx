@@ -2,7 +2,11 @@ import { ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const controlBase =
-  "w-full rounded-control border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted/70 transition-colors focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/20 disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted";
+  "w-full rounded-control border border-line px-3 text-sm text-ink placeholder:text-muted/70 transition-colors focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/20 disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted";
+
+function hasBg(className?: string) {
+  return typeof className === "string" && /\bbg-/.test(className);
+}
 
 export interface InputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -15,6 +19,7 @@ export function Input({ invalid, className, ...props }: InputProps) {
       className={cn(
         controlBase,
         "h-9",
+        !hasBg(className) && "bg-surface",
         invalid && "border-danger focus:border-danger focus:ring-danger/15",
         className,
       )}
@@ -35,6 +40,7 @@ export function Textarea({ invalid, className, ...props }: TextareaProps) {
       className={cn(
         controlBase,
         "min-h-24 resize-y py-2 leading-6",
+        !hasBg(className) && "bg-surface",
         invalid && "border-danger focus:border-danger focus:ring-danger/15",
         className,
       )}
@@ -63,6 +69,7 @@ export function Select({
         className={cn(
           controlBase,
           "h-9 appearance-none pr-9",
+          !hasBg(className) && "bg-surface",
           invalid && "border-danger focus:border-danger focus:ring-danger/15",
           className,
         )}

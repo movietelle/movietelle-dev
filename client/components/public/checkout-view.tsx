@@ -325,25 +325,39 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
   }).toString()}`;
 
   return (
-    <PublicContainer>
-      <Link
-        href={searchBack}
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-primary"
-      >
-        <ArrowLeft className="size-3.5" aria-hidden /> Back to availability
-      </Link>
+    <section className="relative overflow-hidden bg-[#FBF8F5]">
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="absolute inset-0 opacity-60"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 1px 1px rgba(92, 58, 58, 0.07) 1px, transparent 0)",
+            backgroundSize: "24px 24px",
+          }}
+        />
+        <div className="absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
+        <div className="absolute top-10 -left-10 h-52 w-52 rounded-full bg-[#D2A09F]/20 blur-3xl" />
+        <div className="absolute -right-10 bottom-8 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
+      </div>
+      <PublicContainer className="relative">
+        <Link
+          href={searchBack}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-primary"
+        >
+          <ArrowLeft className="size-3.5" aria-hidden /> Back to availability
+        </Link>
 
-      <PublicPageHeading
-        className="mt-4"
-        eyebrow="Secure checkout"
-        title="Complete your booking"
-        description={`${property.name} · ${roomType.name}`}
-        actions={
-          <Badge tone="neutral">
-            <LockKeyhole className="size-3" aria-hidden /> Prototype checkout
-          </Badge>
-        }
-      />
+        <PublicPageHeading
+          className="mt-4"
+          eyebrow="Secure checkout"
+          title="Complete your booking"
+          description={`${property.name} · ${roomType.name}`}
+          actions={
+            <Badge tone="neutral">
+              <LockKeyhole className="size-3" aria-hidden /> Prototype checkout
+            </Badge>
+          }
+        />
 
       <div className="mt-7 grid gap-6 lg:grid-cols-[1fr_380px] lg:items-start">
         <div className="space-y-5">
@@ -806,7 +820,8 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
             </p>
           </div>
         </aside>
-      </div>
-    </PublicContainer>
+        </div>
+      </PublicContainer>
+    </section>
   );
 }

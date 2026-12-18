@@ -1,14 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, Search, Zap } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Search, Zap } from "lucide-react";
 import { useAppData } from "@/components/providers/app-data-provider";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { Input, Select } from "@/components/ui/input";
+import { Select } from "@/components/ui/input";
 import { useToday } from "@/hooks/use-today";
-import { addDays } from "@/lib/dates";
+import { addDays, calendarCells, formatDate, monthLabel } from "@/lib/dates";
 import { cn } from "@/lib/cn";
 
 export interface BookingSearchValues {
@@ -23,6 +23,171 @@ function searchHref(values: BookingSearchValues): string {
   params.set("checkIn", values.checkIn);
   params.set("checkOut", values.checkOut);
   return `/search?${params.toString()}`;
+}
+
+function parseISODate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}T12:00:00Z`);
+  if (Number.isNaN(date.getTime())) return null;
+  return { year: date.getUTCFullYear(), month: date.getUTCMonth() };
+}
+
+function DateField({
+  id,
+  label,
+  hint,
+  value,
+  min,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  hint?: string;
+  value: string;
+  min?: string;
+  onChange: (value: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const fallback = parseISODate(value) ?? parseISODate(min ?? "") ?? parseISODate("2026-01-01");
+  const [view, setView] = useState<{ year: number; month: number }>(
+    fallback ?? { year: 2026, month: 0 },
+  );
+
+  const syncView = () => {
+    const base = parseISODate(value) ?? parseISODate(min ?? "");
+    if (base) setView(base);
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  const cells = calendarCells(view.year, view.month);
+  const weekDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+  const moveMonth = (delta: number) => {
+    const next = new Date(Date.UTC(view.year, view.month + delta, 1));
+    setView({ year: next.getUTCFullYear(), month: next.getUTCMonth() });
+  };
+
+  return (
+    <Field label={label} htmlFor={id} hint={hint}>
+      <div
+        ref={ref}
+        className="relative"
+        onPointerEnter={(event) => {
+          if (event.pointerType !== "mouse") return;
+          syncView();
+          setOpen(true);
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType !== "mouse") return;
+          setOpen(false);
+        }}
+      >
+        <button
+          id={id}
+          type="button"
+          onClick={() => {
+            syncView();
+            setOpen(true);
+          }}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          className={cn(
+            "flex h-8 w-full items-center gap-2 rounded-control border border-line bg-transparent px-2.5 text-left text-xs transition-colors sm:text-sm",
+            "focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/20",
+            open && "border-secondary ring-2 ring-secondary/20",
+          )}
+        >
+          <CalendarDays className="size-3.5 shrink-0 text-primary/80" aria-hidden />
+          <span className={cn("truncate", value ? "text-ink" : "text-muted/70")}>
+            {value ? formatDate(value) : "Select date"}
+          </span>
+        </button>
+
+        {open ? (
+          <div className="absolute left-0 top-[calc(100%+8px)] z-40 w-[min(18rem,calc(100vw-3rem))] rounded-card border border-line bg-surface/95 p-2.5 shadow-raised backdrop-blur-md">
+            <div aria-label={`${label} calendar`}>
+              <div className="flex items-center justify-between gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => moveMonth(-1)}
+                  aria-label="Previous month"
+                  className="inline-flex size-7 items-center justify-center rounded-control text-muted transition-colors hover:bg-primary/[0.06] hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/35"
+                >
+                  <ChevronLeft className="size-3.5" aria-hidden />
+                </button>
+                <p className="font-brand text-[10px] font-semibold tracking-[0.14em] text-ink uppercase">
+                  {monthLabel(view.year, view.month)}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => moveMonth(1)}
+                  aria-label="Next month"
+                  className="inline-flex size-7 items-center justify-center rounded-control text-muted transition-colors hover:bg-primary/[0.06] hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/35"
+                >
+                  <ChevronRight className="size-3.5" aria-hidden />
+                </button>
+              </div>
+
+              <div className="mt-2 grid grid-cols-7 gap-0.5">
+                {weekDays.map((day) => (
+                  <div
+                    key={day}
+                    className="py-0.5 text-center text-[9px] font-medium tracking-[0.06em] text-muted uppercase"
+                  >
+                    {day}
+                  </div>
+                ))}
+                {cells.map((cell) => {
+                  const disabled = Boolean(min && cell.date < min);
+                  const selectedDay = cell.date === value;
+                  return (
+                    <button
+                      key={cell.date}
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => {
+                        onChange(cell.date);
+                        setOpen(false);
+                      }}
+                      aria-pressed={selectedDay}
+                      aria-label={formatDate(cell.date)}
+                      className={cn(
+                        "inline-flex h-8 items-center justify-center rounded-control text-xs transition-[background-color,color,transform] duration-150",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/35",
+                        !cell.inMonth && "text-muted/45",
+                        cell.inMonth && !selectedDay && !disabled && "text-ink hover:bg-primary/[0.07] hover:text-primary",
+                        selectedDay && "bg-primary text-white shadow-subtle",
+                        cell.isToday && !selectedDay && "ring-1 ring-inset ring-primary/25",
+                        disabled && "cursor-not-allowed text-muted/30 hover:bg-transparent hover:text-muted/30",
+                      )}
+                    >
+                      {Number(cell.date.slice(8, 10))}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </Field>
+  );
 }
 
 export function BookingSearchForm({
@@ -109,6 +274,7 @@ export function BookingSearchForm({
             id="search-property"
             value={values.property}
             onChange={(event) => update("property", event.target.value)}
+            className="bg-transparent"
           >
             <option value="">Any property</option>
             {data.properties.map((property) => (
@@ -118,32 +284,22 @@ export function BookingSearchForm({
             ))}
           </Select>
         </Field>
-        <Field
+        <DateField
+          id="search-check-in"
           label="Check-in"
-          htmlFor="search-check-in"
           hint={variant === "hero" ? "From 3:00 PM" : undefined}
-        >
-          <Input
-            id="search-check-in"
-            type="date"
-            min={today || undefined}
-            value={effectiveValues.checkIn}
-            onChange={(event) => update("checkIn", event.target.value)}
-          />
-        </Field>
-        <Field
+          min={today || undefined}
+          value={effectiveValues.checkIn}
+          onChange={(value) => update("checkIn", value)}
+        />
+        <DateField
+          id="search-check-out"
           label="Check-out"
-          htmlFor="search-check-out"
           hint={variant === "hero" ? "By 11:00 AM" : undefined}
-        >
-          <Input
-            id="search-check-out"
-            type="date"
-            min={effectiveValues.checkIn || today || undefined}
-            value={effectiveValues.checkOut}
-            onChange={(event) => update("checkOut", event.target.value)}
-          />
-        </Field>
+          min={effectiveValues.checkIn || today || undefined}
+          value={effectiveValues.checkOut}
+          onChange={(value) => update("checkOut", value)}
+        />
         {variant === "inline" ? (
           <Button
             type="submit"

@@ -19,28 +19,41 @@ export function FeaturedProperties() {
   };
 
   return (
-    <section>
-      <PublicContainer padding={false} className="py-16">
+    <section className="relative overflow-hidden border-y border-line bg-[#FBF8F5]">
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="absolute inset-0 opacity-60"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 1px 1px rgba(92, 58, 58, 0.07) 1px, transparent 0)",
+            backgroundSize: "24px 24px",
+          }}
+        />
+        <div className="absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
+        <div className="absolute top-10 -left-10 h-52 w-52 rounded-full bg-[#D2A09F]/20 blur-3xl" />
+        <div className="absolute -right-10 bottom-8 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
+      </div>
+      <PublicContainer padding={false} className="relative py-16">
         <div className="max-w-2xl">
-          <p className="inline-flex items-center rounded-full border border-primary/15 bg-primary/[0.06] px-3 py-1 text-[11px] font-semibold tracking-[0.16em] text-primary uppercase">
+          <p className="inline-flex items-center rounded-full border border-primary/15 bg-primary/[0.06] px-3 py-1 text-xs font-semibold tracking-[0.16em] text-primary uppercase">
             Our properties
           </p>
-          <h2 className="mt-4 text-balance text-3xl font-semibold tracking-[-0.03em] text-ink sm:text-4xl">
+          <h2 className="mt-4 text-balance text-4xl font-semibold tracking-[-0.03em] text-ink sm:text-5xl">
             A small collection,{" "}
             <span className="font-heading font-medium italic text-primary">
               thoughtfully kept
             </span>
           </h2>
-          <p className="mt-4 max-w-xl text-sm leading-7 text-muted sm:text-[15px]">
+          <p className="mt-4 max-w-xl text-base leading-8 text-muted sm:text-lg">
             City residences, island rooms, and a cool hillside retreat&mdash;each with its own character and a team ready to welcome you.
           </p>
           <Link
             href="/properties"
-            className="group mt-5 inline-flex items-center gap-2 text-base font-semibold text-primary transition-colors hover:text-primary/80"
+            className="group mt-5 inline-flex items-center gap-2 text-lg font-semibold text-primary transition-colors hover:text-primary/80 sm:text-xl"
           >
             All properties
             <ArrowRight
-              className="size-4 transition-transform duration-200 group-hover:translate-x-1"
+              className="size-5 transition-transform duration-200 group-hover:translate-x-1"
               aria-hidden
             />
           </Link>

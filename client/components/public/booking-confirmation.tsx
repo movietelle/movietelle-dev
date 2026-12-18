@@ -178,37 +178,51 @@ function ConfirmationContent({ details }: { details: ConfirmationDetails }) {
   };
 
   return (
-    <PublicContainer>
-      <div className="rounded-card border border-success/25 bg-success/8 p-6 sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-success text-white">
-              <Check className="size-6" aria-hidden />
-            </span>
-            <div>
-              <p className="text-[11px] font-semibold tracking-[0.16em] text-success uppercase">
-                Payment successful
+    <section className="relative overflow-hidden bg-[#FBF8F5]">
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="absolute inset-0 opacity-60"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 1px 1px rgba(92, 58, 58, 0.07) 1px, transparent 0)",
+            backgroundSize: "24px 24px",
+          }}
+        />
+        <div className="absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
+        <div className="absolute top-10 -left-10 h-52 w-52 rounded-full bg-[#D2A09F]/20 blur-3xl" />
+        <div className="absolute -right-10 bottom-8 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
+      </div>
+      <PublicContainer className="relative">
+        <div className="rounded-card border border-success/25 bg-success/8 p-6 sm:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex items-start gap-4">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-success text-white">
+                <Check className="size-6" aria-hidden />
+              </span>
+              <div>
+                <p className="text-[11px] font-semibold tracking-[0.16em] text-success uppercase">
+                  Payment successful
+                </p>
+                <h1 className="mt-1 text-2xl font-semibold tracking-[-0.035em] text-ink sm:text-3xl">
+                  Your stay is confirmed
+                </h1>
+                <p className="mt-2 max-w-xl text-sm leading-6 text-muted">
+                  A confirmation is ready for {guest?.fullName ?? "your party"} at{" "}
+                  {property?.name}. Keep this page and your guest portal link
+                  handy for arrival.
+                </p>
+              </div>
+            </div>
+            <div className="rounded-card border border-line bg-surface px-4 py-3 text-right shadow-subtle">
+              <p className="text-[10px] tracking-[0.12em] text-muted uppercase">
+                Booking reference
               </p>
-              <h1 className="mt-1 text-2xl font-semibold tracking-[-0.035em] text-ink sm:text-3xl">
-                Your stay is confirmed
-              </h1>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-muted">
-                A confirmation is ready for {guest?.fullName ?? "your party"} at{" "}
-                {property?.name}. Keep this page and your guest portal link
-                handy for arrival.
+              <p className="mt-1 font-mono text-lg font-semibold text-ink">
+                {reservation.code}
               </p>
             </div>
           </div>
-          <div className="rounded-card border border-line bg-surface px-4 py-3 text-right shadow-subtle">
-            <p className="text-[10px] tracking-[0.12em] text-muted uppercase">
-              Booking reference
-            </p>
-            <p className="mt-1 font-mono text-lg font-semibold text-ink">
-              {reservation.code}
-            </p>
-          </div>
         </div>
-      </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
         <div className="space-y-5">
@@ -453,7 +467,8 @@ function ConfirmationContent({ details }: { details: ConfirmationDetails }) {
             collected.
           </p>
         </aside>
-      </div>
-    </PublicContainer>
+        </div>
+      </PublicContainer>
+    </section>
   );
 }

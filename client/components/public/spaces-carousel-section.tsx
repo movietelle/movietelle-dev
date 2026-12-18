@@ -366,21 +366,21 @@ export function SpacesCarouselSection({
           className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between"
         >
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/85 px-3 py-1 font-brand text-[10px] font-semibold tracking-[0.16em] text-[#8F6463] uppercase">
+            <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/85 px-3 py-1 font-brand text-xs font-semibold tracking-[0.16em] text-[#8F6463] uppercase">
               <span className="size-1.5 rounded-full bg-primary" aria-hidden />
               <span>Flexible Stays · Maribago</span>
             </div>
             <h2 className="mt-2.5 leading-[1.06]">
-              <span className="font-brand text-[26px] font-semibold tracking-[-0.03em] text-ink uppercase sm:text-4xl lg:text-[42px]">
+              <span className="font-brand text-3xl font-semibold tracking-[-0.03em] text-ink uppercase sm:text-5xl lg:text-[46px]">
                 Built for{" "}
               </span>
-              <span className="font-heading text-[28px] font-normal italic tracking-[-0.02em] text-secondary sm:text-[38px] lg:text-[44px]">
+              <span className="font-heading text-4xl font-normal italic tracking-[-0.02em] text-secondary sm:text-5xl lg:text-[50px]">
                 your moment
               </span>
             </h2>
           </div>
 
-          <p className="hidden max-w-xs text-right text-[13px] leading-relaxed text-muted sm:text-sm md:block md:pt-1">
+          <p className="hidden max-w-xs text-right text-sm leading-relaxed text-muted sm:text-base md:block md:pt-1">
             4-hour escapes, layover resets, and overnight stays—minutes from
             Mactan’s beaches and airport.
           </p>
@@ -404,7 +404,7 @@ export function SpacesCarouselSection({
           initial={prefersReducedMotion ? false : { opacity: 0, y: 3 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.18, ease: "easeOut" }}
-          className="mb-3 font-heading text-lg font-medium tracking-[-0.01em] text-ink sm:text-xl"
+          className="mb-3 font-heading text-2xl font-medium tracking-[-0.01em] text-ink sm:text-3xl"
         >
           {activeSlide?.title}
         </motion.h3>
@@ -523,7 +523,7 @@ export function SpacesCarouselSection({
             >
               <ChevronLeft className="size-4" aria-hidden />
             </button>
-            <span className="min-w-[190px] font-brand text-[11px] font-semibold tracking-[0.14em] text-[#8F6463] uppercase">
+            <span className="min-w-[220px] font-brand text-xs font-semibold tracking-[0.14em] text-[#8F6463] uppercase sm:text-sm">
               {activeSlide?.category}
             </span>
             <button
@@ -544,11 +544,11 @@ export function SpacesCarouselSection({
             transition={{ duration: 0.18, ease: "easeOut" }}
             className="flex flex-col items-center"
           >
-            <p className="mt-1.5 font-sans text-xs font-medium tracking-[0.02em] text-ink/80">
+            <p className="mt-1.5 font-sans text-sm font-medium tracking-[0.02em] text-ink/80 sm:text-base">
               {activeSlide?.duration}
             </p>
 
-            <p className="mt-1.5 min-h-[2.6rem] max-w-sm text-xs leading-relaxed text-muted sm:text-[13px]">
+            <p className="mt-1.5 min-h-[2.6rem] max-w-lg text-sm leading-relaxed text-muted sm:text-base">
               {activeSlide?.description}
             </p>
           </motion.div>
@@ -584,11 +584,11 @@ export function SpacesCarouselSection({
 
           <Link
             href="/search"
-            className="group mt-1 inline-flex items-center gap-1.5 font-brand text-[11px] font-semibold tracking-[0.12em] text-[#8F6463] uppercase transition-colors hover:text-ink"
+            className="group mt-2 inline-flex items-center gap-1.5 font-brand text-xs font-semibold tracking-[0.12em] text-[#8F6463] uppercase transition-colors hover:text-ink sm:text-sm"
           >
             Check availability
             <ArrowRight
-              className="size-3.5 transition-transform group-hover:translate-x-0.5"
+              className="size-4 transition-transform group-hover:translate-x-0.5"
               aria-hidden
             />
           </Link>

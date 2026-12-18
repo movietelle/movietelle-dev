@@ -68,7 +68,7 @@ const LOCATIONS: HeroLocation[] = [
       {
         id: "main-suite",
         name: "Main Suite",
-        hourlyRate: 350,
+        hourlyRate: 300,
         bookedHours: [12, 13, 18],
         images: [
           {
@@ -88,7 +88,7 @@ const LOCATIONS: HeroLocation[] = [
       {
         id: "boutique-studio",
         name: "Boutique Studio",
-        hourlyRate: 250,
+        hourlyRate: 300,
         bookedHours: [14, 15],
         images: [
           {
@@ -108,7 +108,7 @@ const LOCATIONS: HeroLocation[] = [
       {
         id: "twin-bunk",
         name: "Twin Bunk Room",
-        hourlyRate: 220,
+        hourlyRate: 300,
         bookedHours: [10, 11, 19],
         images: [
           {
@@ -136,7 +136,7 @@ const LOCATIONS: HeroLocation[] = [
       {
         id: "city-suite",
         name: "Cinema Suite",
-        hourlyRate: 380,
+        hourlyRate: 300,
         bookedHours: [11, 12, 16, 17],
         images: [
           {
@@ -156,7 +156,7 @@ const LOCATIONS: HeroLocation[] = [
       {
         id: "city-studio",
         name: "Express Studio",
-        hourlyRate: 270,
+        hourlyRate: 300,
         bookedHours: [13, 14],
         images: [
           {
@@ -184,7 +184,7 @@ const LOCATIONS: HeroLocation[] = [
       {
         id: "bunk-loft",
         name: "Group Bunk Loft",
-        hourlyRate: 210,
+        hourlyRate: 300,
         bookedHours: [15, 16, 17],
         images: [
           {
@@ -204,7 +204,7 @@ const LOCATIONS: HeroLocation[] = [
       {
         id: "cozy-studio",
         name: "Cozy Studio",
-        hourlyRate: 240,
+        hourlyRate: 300,
         bookedHours: [10, 11],
         images: [
           {

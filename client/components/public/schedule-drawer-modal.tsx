@@ -19,7 +19,6 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type MouseEvent,
 } from "react";
 
 export interface HeroLocation {
@@ -72,6 +71,7 @@ export function ScheduleDrawerModal({
   const [selectedSlots, setSelectedSlots] = useState<ReadonlySet<number>>(
     new Set(),
   );
+  const [rangeAnchor, setRangeAnchor] = useState<number | null>(null);
   const [dragBase, setDragBase] = useState<ReadonlySet<number> | null>(null);
   const [dragMode, setDragMode] = useState<"add" | "remove">("add");
   const [dragStart, setDragStart] = useState<number | null>(null);
@@ -159,12 +159,17 @@ export function ScheduleDrawerModal({
     if (!open) return;
     const commitDrag = () => {
       setIsDragging(false);
-      if (dragStart !== null && dragBase !== null) {
+      if (
+        dragStart !== null &&
+        dragEnd !== null &&
+        dragStart !== dragEnd &&
+        dragBase !== null
+      ) {
         setSelectedSlots(new Set(selectedHours));
-        setDragStart(null);
-        setDragEnd(null);
-        setDragBase(null);
       }
+      setDragStart(null);
+      setDragEnd(null);
+      setDragBase(null);
     };
     window.addEventListener("pointerup", commitDrag);
     window.addEventListener("pointercancel", commitDrag);
@@ -175,16 +180,51 @@ export function ScheduleDrawerModal({
   }, [open, selectedHours, dragStart, dragBase]);
 
   const toggleSlot = (hour: number) => {
+    if (selectedSlots.has(hour)) {
+      const truncatesLaterHours = [...selectedSlots].some(
+        (slot) => slot > hour,
+      );
+      if (truncatesLaterHours) {
+        setSelectedSlots((prev) => new Set([...prev].filter((slot) => slot <= hour)));
+        setRangeAnchor(Math.min(...selectedSlots));
+        return;
+      }
+
+      setSelectedSlots((prev) => {
+        const next = new Set(prev);
+        next.delete(hour);
+        return next;
+      });
+      setRangeAnchor(null);
+      return;
+    }
+
+    if (rangeAnchor === null) {
+      setRangeAnchor(hour);
+      setSelectedSlots((prev) => {
+        const next = new Set(prev);
+        next.add(hour);
+        return next;
+      });
+      return;
+    }
+
+    const low = Math.min(rangeAnchor, hour);
+    const high = Math.max(rangeAnchor, hour);
     setSelectedSlots((prev) => {
       const next = new Set(prev);
-      if (next.has(hour)) next.delete(hour);
-      else next.add(hour);
+      for (let h = low; h <= high; h++) {
+        if (bookedSet.has(h) || h <= nowHour) continue;
+        next.add(h);
+      }
       return next;
     });
+    setRangeAnchor(null);
   };
 
   const clearSelection = () => {
     setSelectedSlots(new Set());
+    setRangeAnchor(null);
     setDragStart(null);
     setDragEnd(null);
     setDragBase(null);
@@ -431,6 +471,12 @@ export function ScheduleDrawerModal({
                       </span>
                     </span>
                   </div>
+                  {rangeAnchor !== null ? (
+                    <p className="-mt-0.5 mb-2 text-xs font-medium text-primary">
+                      {formatHour(rangeAnchor)} selected — choose an end time
+                      to fill the hours between
+                    </p>
+                  ) : null}
 
                   <div className="grid grid-cols-3 gap-1.5 select-none sm:grid-cols-4">
                     {HOURS.map((hour) => {
@@ -455,11 +501,8 @@ export function ScheduleDrawerModal({
                             setDragStart(hour);
                             setDragEnd(hour);
                           }}
-                          onClick={(event: MouseEvent<HTMLButtonElement>) => {
-                            if (
-                              (coarsePointer || event.detail === 0) &&
-                              !isUnavailable
-                            ) {
+                          onClick={() => {
+                            if (!isUnavailable) {
                               toggleSlot(hour);
                             }
                           }}
@@ -509,6 +552,38 @@ export function ScheduleDrawerModal({
                         </span>
                       )}
                     </div>
+                    {hoursCount > 0 ? (
+                      <p className="mt-1 text-xs text-canvas/60">
+                        ₱{baseRate.toLocaleString()} × {hoursCount}{" "}
+                        {hoursCount === 1 ? "hour" : "hours"} = ₱
+                        {subtotal.toLocaleString()}
+                      </p>
+                    ) : (
+                      <p className="mt-1 text-xs text-canvas/50">
+                        ₱300 per hour
+                      </p>
+                    )}
+                    {hoursCount > 0 ? (
+                      <div className="mt-1 space-y-0.5 text-xs text-canvas/60">
+                        {discount > 0 ? (
+                          <>
+                            <p>
+                              Subtotal: ₱{subtotal.toLocaleString()}
+                            </p>
+                            <p>
+                              10% discount: -₱{discount.toLocaleString()}
+                            </p>
+                            <p className="font-semibold text-canvas">
+                              Total: ₱{estimatedTotal.toLocaleString()}
+                            </p>
+                          </>
+                        ) : (
+                          <p className="font-semibold text-canvas">
+                            Total: ₱{estimatedTotal.toLocaleString()}
+                          </p>
+                        )}
+                      </div>
+                    ) : null}
                     {hoursCount > 0 ? (
                       <button
                         type="button"

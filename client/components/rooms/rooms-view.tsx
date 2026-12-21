@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { useAppData } from "@/components/providers/app-data-provider";
 import { usePropertyFilter } from "@/components/providers/property-provider";
 import { RoomBlocksDialog } from "@/components/rooms/room-blocks-dialog";
+import { RoomCreateDialog } from "@/components/rooms/room-create-dialog";
 import { Badge, StatusBadge } from "@/components/ui/badge";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -19,6 +20,7 @@ import { Table, Tbody, Td, Th, Thead, Tr } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
 import { usePagination } from "@/hooks/use-pagination";
 import { useToday } from "@/hooks/use-today";
+import { userFacingError } from "@/lib/api-error";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { formatCurrency } from "@/lib/format";
 import type { Room, RoomStatus } from "@/types/domain";
@@ -30,6 +32,7 @@ import {
   Hammer,
   Paintbrush,
   Pencil,
+  Plus,
   Search,
   ShieldAlert,
 } from "lucide-react";
@@ -96,25 +99,31 @@ function RoomEditDialog({
   });
 
   const onSubmit = handleSubmit(async (values) => {
-    upsertRoom({
-      ...room,
-      name: values.name,
-      type: values.type,
-      floor: values.floor,
-      capacity: values.capacity,
-      ratePerNight: values.ratePerNight,
-      sizeSqm: values.sizeSqm,
-      status: values.status,
-      readinessNote: values.readinessNote,
-      amenities: values.amenities
-        .split(",")
-        .map((item) => item.trim())
-        .filter(Boolean),
-    });
-    toast.success("Room updated", {
-      description: `${values.name} now shows the saved details.`,
-    });
-    onClose();
+    try {
+      await upsertRoom({
+        ...room,
+        name: values.name,
+        type: values.type,
+        floor: values.floor,
+        capacity: values.capacity,
+        ratePerNight: values.ratePerNight,
+        sizeSqm: values.sizeSqm,
+        status: values.status,
+        readinessNote: values.readinessNote,
+        amenities: values.amenities
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean),
+      });
+      toast.success("Room updated", {
+        description: `${values.name} now shows the saved details.`,
+      });
+      onClose();
+    } catch (error) {
+      toast.error("Could not save room", {
+        description: userFacingError(error, "Check the form and try again."),
+      });
+    }
   });
 
   return (
@@ -298,6 +307,7 @@ export function RoomsView() {
   const [status, setStatus] = useState("all");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [blockRoom, setBlockRoom] = useState<Room | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
   const today = useToday();
 
   const rooms = useMemo(
@@ -336,6 +346,10 @@ export function RoomsView() {
   const editingProperty = data.properties.find(
     (property) => property.id === editingRoom?.propertyId,
   );
+  const defaultPropertyId =
+    selectedPropertyId !== "all"
+      ? selectedPropertyId
+      : (data.properties[0]?.id ?? "");
   const statusCounts = data.rooms.reduce<Record<string, number>>(
     (counts, room) => {
       counts[room.status] = (counts[room.status] ?? 0) + 1;
@@ -351,13 +365,24 @@ export function RoomsView() {
         title="Rooms"
         description="Track readiness, nightly rates, and occupancy status across every unit."
         actions={
-          <Link
-            href="/admin/properties"
-            className={buttonStyles({ size: "sm", className: "text-xs" })}
-          >
-            <Building2 className="size-3.5" aria-hidden />
-            Properties
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setCreateOpen(true)}
+              disabled={!data.properties.length}
+            >
+              <Plus className="size-3.5" aria-hidden />
+              Add room
+            </Button>
+            <Link
+              href="/admin/properties"
+              className={buttonStyles({ size: "sm", className: "text-xs" })}
+            >
+              <Building2 className="size-3.5" aria-hidden />
+              Properties
+            </Link>
+          </div>
         }
       />
 
@@ -523,10 +548,23 @@ export function RoomsView() {
                                 icon: item.icon,
                                 disabled: room.status === item.value,
                                 onSelect: () => {
-                                  upsertRoom({ ...room, status: item.value });
-                                  toast.success(
-                                    `${room.name} marked ${item.value}`,
-                                  );
+                                  void upsertRoom({
+                                    ...room,
+                                    status: item.value,
+                                  })
+                                    .then(() => {
+                                      toast.success(
+                                        `${room.name} marked ${item.value}`,
+                                      );
+                                    })
+                                    .catch((error) => {
+                                      toast.error("Could not update status", {
+                                        description: userFacingError(
+                                          error,
+                                          "Try again shortly.",
+                                        ),
+                                      });
+                                    });
                                 },
                               })),
                               {
@@ -536,8 +574,23 @@ export function RoomsView() {
                                 ),
                                 disabled: room.status === "occupied",
                                 onSelect: () => {
-                                  upsertRoom({ ...room, status: "occupied" });
-                                  toast.success(`${room.name} marked occupied`);
+                                  void upsertRoom({
+                                    ...room,
+                                    status: "occupied",
+                                  })
+                                    .then(() => {
+                                      toast.success(
+                                        `${room.name} marked occupied`,
+                                      );
+                                    })
+                                    .catch((error) => {
+                                      toast.error("Could not update status", {
+                                        description: userFacingError(
+                                          error,
+                                          "Try again shortly.",
+                                        ),
+                                      });
+                                    });
                                 },
                               },
                             ]}
@@ -569,7 +622,15 @@ export function RoomsView() {
               setStatus("all");
             }}
             emptyTitle="No rooms yet"
-            emptyDescription="Rooms added to your properties will appear here."
+            emptyDescription="Add a room to a property to track readiness and nightly rates."
+            emptyAction={
+              data.properties.length ? (
+                <Button size="sm" onClick={() => setCreateOpen(true)}>
+                  <Plus className="size-3.5" aria-hidden />
+                  Add room
+                </Button>
+              ) : undefined
+            }
             filteredIcon={<Search className="size-4" aria-hidden />}
             filteredTitle="No rooms match"
             filteredDescription="Adjust the status or search term to see more rooms."
@@ -588,6 +649,11 @@ export function RoomsView() {
           onClose={() => setEditingId(null)}
         />
       ) : null}
+      <RoomCreateDialog
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        defaultPropertyId={defaultPropertyId}
+      />
     </div>
   );
 }

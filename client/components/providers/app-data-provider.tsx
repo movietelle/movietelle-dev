@@ -1,5 +1,6 @@
 "use client";
 
+import { userFacingError } from "@/lib/api-error";
 import { useToday } from "@/hooks/use-today";
 import { movietelleApi } from "@/services/api";
 import { emptyAppData } from "@/services/app-data/defaults";
@@ -19,6 +20,7 @@ import {
   httpUpsertGuest,
   httpUpsertProperty,
   httpUpsertRoom,
+  httpUpsertRoomType,
 } from "@/services/http/admin-resources-api";
 import {
   httpBeginBooking,
@@ -38,6 +40,7 @@ import type {
   Registration,
   Reservation,
   Room,
+  RoomType,
   StaffTask,
 } from "@/types/domain";
 import {
@@ -80,6 +83,7 @@ interface AppDataContextValue {
   ) => Promise<Reservation>;
   updateGuest: (guest: Guest) => Promise<void>;
   upsertProperty: (property: Property) => Promise<void>;
+  upsertRoomType: (roomType: RoomType) => Promise<void>;
   upsertRoom: (room: Room) => Promise<void>;
   updatePayment: (id: string, patch: Partial<Payment>) => Promise<void>;
   updateTask: (id: string, patch: Partial<StaffTask>) => Promise<void>;
@@ -156,9 +160,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       setError(null);
       dispatch({ type: "hydrate", data: normalizeSnapshotData(snapshot) });
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to load workspace data.",
-      );
+      setError(userFacingError(err, "Failed to load workspace data."));
       throw err;
     }
   }, []);
@@ -175,11 +177,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         }
       } catch (err) {
         if (!cancelled) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Failed to load workspace data.",
-          );
+          setError(userFacingError(err, "Failed to load workspace data."));
         }
       }
       if (!cancelled) {
@@ -549,7 +547,10 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   );
 
   const releaseBookingHold = useCallback(async (holdId: string) => {
-    await httpReleaseBookingHold(holdId);
+    const result = await httpReleaseBookingHold(holdId);
+    if (!result.ok) {
+      throw new Error(result.message ?? "Unable to release the booking hold.");
+    }
     dispatch({ type: "booking/hold/status", id: holdId, status: "released" });
   }, []);
 
@@ -618,6 +619,10 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       upsertProperty: async (property) => {
         await httpUpsertProperty(property);
         dispatch({ type: "property/upsert", property });
+      },
+      upsertRoomType: async (roomType) => {
+        await httpUpsertRoomType(roomType);
+        dispatch({ type: "room-type/upsert", roomType });
       },
       upsertRoom: async (room) => {
         await httpUpsertRoom(room);

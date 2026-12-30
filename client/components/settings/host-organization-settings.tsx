@@ -1,7 +1,7 @@
 "use client";
 
 import { useAppData } from "@/components/providers/app-data-provider";
-import { useOrganizationScope } from "@/components/providers/organization-provider";
+import { useActiveOrganizationSlug } from "@/hooks/use-active-organization-slug";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,8 +16,7 @@ import { authClient } from "@/lib/auth/client";
 import { formatOrganizationRole } from "@/lib/organization-role";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUpRight, Mail } from "lucide-react";
-import Link from "next/link";
+import { Mail } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -75,7 +74,7 @@ function HostProfileSection() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { refreshSnapshotFromApi } = useAppData();
-  const { publicBasePath, hostSlug } = useOrganizationScope();
+  const hostSlug = useActiveOrganizationSlug();
   const { data: session } = authClient.useSession();
   const userId = session?.user?.id ?? null;
 
@@ -180,13 +179,6 @@ function HostProfileSection() {
     );
   }
 
-  const storefrontHref =
-    publicBasePath.length > 0
-      ? publicBasePath
-      : hostSlug
-        ? `/hosts/${encodeURIComponent(hostSlug)}`
-        : null;
-
   return (
     <section
       id="host-brand"
@@ -253,17 +245,6 @@ function HostProfileSection() {
                 @{listingQuery.data.slug}
               </span>
             </span>
-            {storefrontHref ? (
-              <Link
-                href={storefrontHref}
-                className="inline-flex items-center gap-0.5 font-medium text-primary hover:underline"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open storefront
-                <ArrowUpRight className="size-3.5" aria-hidden />
-              </Link>
-            ) : null}
           </div>
           {canEdit ? (
             <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -303,7 +284,7 @@ function HostProfileSection() {
 function HostTeamSection() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { hostSlug } = useOrganizationScope();
+  const hostSlug = useActiveOrganizationSlug();
   const { data: session } = authClient.useSession();
   const [removingUserId, setRemovingUserId] = useState<string | null>(null);
   const [memberToRemove, setMemberToRemove] = useState<{

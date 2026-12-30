@@ -321,7 +321,11 @@ function PaymentEditDialog({
 
 export function PaymentsView() {
   const { data, ready, updatePayment } = useAppData();
-  const { isStaffOnly, isLoading: roleLoading } = useActiveOrganizationRole();
+  const {
+    isStaffOnly,
+    isAdminOrOwner,
+    isLoading: roleLoading,
+  } = useActiveOrganizationRole();
   const { selectedPropertyId } = usePropertyFilter();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -338,7 +342,7 @@ export function PaymentsView() {
   const [refunding, setRefunding] = useState(false);
 
   const list = usePaymentsList({
-    enabled: ready && !roleLoading && !isStaffOnly,
+    enabled: ready && !roleLoading && isAdminOrOwner,
     query,
     status,
     method,

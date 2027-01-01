@@ -208,6 +208,20 @@ export const httpMovietelleApi: MovietelleApi = {
     return (await response.json()) as ExtensionResult;
   },
 
+  async activateGuestAccess(token) {
+    const response = await fetch(
+      `${API_BASE}/api/guest/check-in/${encodeURIComponent(token)}/activate`,
+      { method: "POST" },
+    );
+    if (!response.ok) {
+      throwBookingError(await parseBookingError(response));
+    }
+    return (await response.json()) as {
+      reservation: Reservation;
+      alreadyActive: boolean;
+    };
+  },
+
   async markReservationUnderReview(reservationId) {
     return postStaffReservationAction(reservationId, "under-review");
   },

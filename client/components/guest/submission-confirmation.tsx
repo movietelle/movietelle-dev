@@ -19,6 +19,7 @@ export function SubmissionConfirmation({
   room,
   guestName,
   email,
+  token,
 }: {
   data: AppData;
   reservation: Reservation;
@@ -26,6 +27,7 @@ export function SubmissionConfirmation({
   room: Room;
   guestName: string;
   email: string;
+  token?: string;
 }) {
   const firstName = guestName.trim().split(/\s+/)[0] || "Guest";
   const isCheckedOut = reservation.operationalStatus === "checked_out";
@@ -45,7 +47,7 @@ export function SubmissionConfirmation({
           badge: "Checked in",
           headline: `Welcome to ${property.name}, ${firstName}.`,
           description:
-            "Your arrival has been confirmed by staff. Your stay details and access information are listed below.",
+            "Your arrival is confirmed. Your stay details and access information are listed below.",
           banner: {
             tone: "success" as const,
             strong: "Your arrival is confirmed.",
@@ -77,8 +79,10 @@ export function SubmissionConfirmation({
   const steps = [
     { label: "Registration submitted", done: true },
     {
-      label: "Staff reviews your ID",
-      done: reservation.registrationStatus === "approved",
+      label: "Identity & conditions cleared",
+      done:
+        reservation.registrationStatus === "approved" ||
+        Boolean(reservation.accessReleasedAt),
     },
     {
       label: "Arrival confirmed",
@@ -207,6 +211,7 @@ export function SubmissionConfirmation({
           data={data}
           reservation={reservation}
           property={property}
+          token={token}
         />
       </div>
 

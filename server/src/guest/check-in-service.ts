@@ -19,6 +19,9 @@ import {
   type BookingErrorCode,
 } from "./booking-errors.js";
 import { parseRegistrationInput } from "./registration-input.js";
+import { activateGuestAccess } from "./self-check-in-service.js";
+import { findSettingsPayload } from "../repositories/booking-checkout.js";
+import { mergeWorkspaceSettings } from "../settings/workspace-defaults.js";
 
 export type ServiceResult<T> =
   | { ok: true; data: T }
@@ -261,6 +264,28 @@ export async function submitRegistration(
       },
       organizationId: row.organization_id,
     });
+
+    // When the host enables auto-release, an eligible registration activates
+    // access immediately so the guest lands on an unlocked stay. Any failure
+    // (identity review still required, smart-lock outage) leaves the normal
+    // submitted state untouched and the guest can retry from the access panel.
+    try {
+      const settings = mergeWorkspaceSettings(
+        (await findSettingsPayload(row.organization_id)) ?? undefined,
+      );
+      if (settings.autoReleaseAccess) {
+        const activation = await activateGuestAccess(token);
+        if (!activation.ok) {
+          console.info("guest auto-release skipped", {
+            reservationId: row.reservation_id,
+            status: activation.status,
+            message: activation.error.message,
+          });
+        }
+      }
+    } catch (error) {
+      console.error("guest auto-release failed", error);
+    }
 
     return { ok: true, data: confirmed };
   } catch (error) {

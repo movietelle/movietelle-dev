@@ -6,20 +6,29 @@ import { useToday } from "@/hooks/use-today";
 import { formatDateTime } from "@/lib/dates";
 import { humanize } from "@/lib/format";
 import { accessEligibility } from "@/controllers/app-data-queries";
+import { activateGuestAccess } from "@/controllers/guest-controller";
 import type {
   AppData,
   Property,
   Reservation,
 } from "@/controllers/domain-types";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast";
+import { userFacingError } from "@/lib/api-error";
+import { useQueryClient } from "@tanstack/react-query";
 import { CircleAlert, Info, KeyRound, Lock, ShieldCheck } from "lucide-react";
+import { useState } from "react";
 
 export function AccessStatus({
   data,
   reservation,
   property: propertyProp,
+  token,
 }: {
   data: AppData;
   reservation: Reservation;
+  /** Booking token enabling guest self-activation; omit on staff surfaces. */
+  token?: string;
   /**
    * Token-scoped property from the check-in context. The public catalog
    * strips access instructions, so the catalog copy in `data` can never
@@ -52,6 +61,48 @@ export function AccessStatus({
     reservation,
     today || reservation.checkIn,
   );
+
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const [activating, setActivating] = useState(false);
+  const [activationError, setActivationError] = useState<string | null>(null);
+
+  const registrationSubmitted = [
+    "submitted",
+    "under_review",
+    "approved",
+  ].includes(reservation.registrationStatus);
+  const canSelfActivate =
+    Boolean(token) &&
+    !revoked &&
+    !unlocked &&
+    reservation.operationalStatus !== "checked_in" &&
+    registrationSubmitted;
+
+  const handleActivate = async () => {
+    if (!token || activating) {
+      return;
+    }
+    setActivating(true);
+    setActivationError(null);
+    try {
+      const result = await activateGuestAccess(token);
+      await queryClient.invalidateQueries({
+        queryKey: ["check-in-context", token],
+      });
+      toast.success("You're checked in", {
+        description: result.alreadyActive
+          ? "Your access is already active below."
+          : "Your room access is ready below. Have a great stay!",
+      });
+    } catch (error) {
+      setActivationError(
+        userFacingError(error, "Access could not be activated yet."),
+      );
+    } finally {
+      setActivating(false);
+    }
+  };
 
   return (
     <Card className="overflow-hidden">
@@ -150,8 +201,9 @@ export function AccessStatus({
                 Access is still locked
               </p>
               <p className="mt-1 text-xs leading-5 text-muted">
-                Room access is released only after staff review your ID and all
-                booking conditions are satisfied.
+                {token
+                  ? "Once your registration is complete and booking conditions are satisfied, activate access below to unlock your room and check in — no need to wait for staff."
+                  : "Room access is released only after staff review your ID and all booking conditions are satisfied."}
               </p>
             </div>
           </div>
@@ -163,6 +215,32 @@ export function AccessStatus({
               </li>
             ))}
           </ul>
+          {canSelfActivate ? (
+            <div className="mt-4 space-y-2">
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                className="h-9 text-xs"
+                disabled={activating}
+                loading={activating}
+                onClick={() => void handleActivate()}
+              >
+                {!activating ? (
+                  <KeyRound className="size-3.5" aria-hidden />
+                ) : null}
+                {activating ? "Activating…" : "Activate access & check in"}
+              </Button>
+              {activationError ? (
+                <p
+                  role="alert"
+                  className="rounded-control border border-warning/25 bg-warning/8 px-3 py-2.5 text-xs leading-5 text-warning"
+                >
+                  {activationError}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       )}
 
@@ -170,16 +248,33 @@ export function AccessStatus({
         <div className="flex items-start gap-2 border-t border-line bg-canvas/40 px-5 py-3.5 text-[11px] leading-5 text-muted">
           <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
           <p>
-            Submitting this form is{" "}
-            <strong className="font-semibold text-ink">not</strong> the same as
-            checking in. A staff member must confirm your arrival before you
-            enter the unit. Check-in links never grant access on their own.
+            {token ? (
+              <>
+                Submitting the registration form is{" "}
+                <strong className="font-semibold text-ink">not</strong> the same
+                as checking in. Tap{" "}
+                <strong className="font-semibold text-ink">
+                  “Activate access &amp; check in”
+                </strong>{" "}
+                above once you arrive to unlock your room.
+              </>
+            ) : (
+              <>
+                Submitting this form is{" "}
+                <strong className="font-semibold text-ink">not</strong> the same
+                as checking in. A staff member must confirm your arrival before
+                you enter the unit. Check-in links never grant access on their
+                own.
+              </>
+            )}
           </p>
         </div>
       ) : null}
       <div className="flex items-center gap-1.5 border-t border-line px-5 py-3 text-[11px] text-muted">
         <ShieldCheck className="size-3.5 text-success" aria-hidden />
-        Access is released by staff after registration and identity review
+        {token
+          ? "Self check-in: access activates only when registration and booking conditions are met"
+          : "Access is released by staff after registration and identity review"}
       </div>
     </Card>
   );

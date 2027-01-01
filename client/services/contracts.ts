@@ -45,6 +45,10 @@ export interface MovietelleApi {
   }): Promise<{ reservation: Reservation; checkOut: CheckOutRecord }>;
   getGuestExtensionOptions(token: string): Promise<ExtensionQuote>;
   extendGuestStay(token: string, hours: number): Promise<ExtensionResult>;
+  activateGuestAccess(token: string): Promise<{
+    reservation: Reservation;
+    alreadyActive: boolean;
+  }>;
   markReservationUnderReview(
     reservationId: string,
   ): Promise<StaffReservationActionResult>;

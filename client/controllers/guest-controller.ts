@@ -19,6 +19,10 @@ export function extendGuestStay(token: string, hours: number) {
   return movietelleApi.extendGuestStay(token, hours);
 }
 
+export function activateGuestAccess(token: string) {
+  return movietelleApi.activateGuestAccess(token);
+}
+
 export function uploadGuestIdDocument(token: string, file: File) {
   return uploadRegistrationIdDocument(token, file);
 }

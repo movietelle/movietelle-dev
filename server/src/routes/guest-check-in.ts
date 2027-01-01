@@ -11,6 +11,7 @@ import {
   extendGuestStay,
   getGuestExtensionOptions,
 } from "../guest/extension-service.js";
+import { activateGuestAccess } from "../guest/self-check-in-service.js";
 
 export const guestCheckInRouter = Router();
 
@@ -18,6 +19,19 @@ guestCheckInRouter.get(
   "/check-in/:token",
   asyncRoute(async (req, res) => {
     const result = await getCheckInContext(String(req.params.token ?? ""));
+    if (!result.ok) {
+      return res
+        .status(result.status)
+        .json(bookingError(result.error.code, result.error.message));
+    }
+    return res.json(result.data);
+  }),
+);
+
+guestCheckInRouter.post(
+  "/check-in/:token/activate",
+  asyncRoute(async (req, res) => {
+    const result = await activateGuestAccess(String(req.params.token ?? ""));
     if (!result.ok) {
       return res
         .status(result.status)

@@ -98,7 +98,12 @@ export async function roomPassesInventorySoftChecks(
     return false;
   }
   const status = String(room.payload.status ?? "ready");
-  if (status === "blocked" || status === "maintenance") {
+  // Mid-turnover rooms are unbookable until housekeeping completes them.
+  if (
+    status === "blocked" ||
+    status === "maintenance" ||
+    status === "cleaning"
+  ) {
     return false;
   }
   const blockResult = await client.query(

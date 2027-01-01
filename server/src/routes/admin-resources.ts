@@ -10,7 +10,6 @@ import {
   selectPropertyPayload,
   selectReservationPayloadInOrganization,
   selectSettingsPayload,
-  selectTaskPayloadInOrganization,
   upsertGuestRow,
   upsertPropertyRow,
   upsertRoomRow,
@@ -54,6 +53,10 @@ import {
 import { mergePaymentPatch } from "../tenancy/payment-patch.js";
 import { preservePropertyListingFields } from "../tenancy/listing-status.js";
 import { requireOrganizationRole } from "../tenancy/roles.js";
+import {
+  findRoomReadyBlocker,
+  transitionTaskStatus,
+} from "../housekeeping/turnover-service.js";
 
 export const adminResourcesRouter = Router();
 adminResourcesRouter.use(requireAdminAuth);
@@ -322,6 +325,12 @@ adminResourcesRouter.put(
     const payload = { ...room, id };
     try {
       const organizationId = req.organization!.id;
+      if (room.status === "ready") {
+        const blocker = await findRoomReadyBlocker(id, organizationId);
+        if (blocker) {
+          return res.status(409).json(errorMessage(blocker));
+        }
+      }
       const saved = await upsertRoomRow({
         id,
         propertyId,
@@ -591,31 +600,27 @@ adminResourcesRouter.patch(
     const id = String(req.params.id ?? "");
     const patch = asRecord(req.body);
     const organizationId = req.organization!.id;
+    const validatedTask = validateTaskPatch(patch);
+    if (!validatedTask.ok) {
+      return res.status(400).json(errorMessage(validatedTask.message));
+    }
     try {
-      const current = await selectTaskPayloadInOrganization(id, organizationId);
-      if (!current) {
-        return res.status(404).json(errorMessage("Task not found."));
+      const result = await transitionTaskStatus({
+        taskId: id,
+        organizationId,
+        targetStatus: validatedTask.status,
+        actor: {
+          userId: req.adminUser!.userId,
+          email: req.adminUser!.email,
+        },
+      });
+      if (!result.ok) {
+        return res.status(result.status).json(errorMessage(result.message));
       }
-      const validatedTask = validateTaskPatch(patch);
-      if (!validatedTask.ok) {
-        return res.status(400).json(errorMessage(validatedTask.message));
-      }
-      const task = {
-        ...asRecord(current),
-        ...(validatedTask.status ? { status: validatedTask.status } : {}),
-        id,
-      };
-      const roomId = asRecord(task).roomId;
-      if (typeof roomId === "string" && roomId) {
-        const inOrg = await roomBelongsToOrganization(roomId, organizationId);
-        if (!inOrg) {
-          return res
-            .status(400)
-            .json(errorMessage("Task room is not in this host workspace."));
-        }
-      }
-      await upsertTaskRow({ id, payload: task });
-      return res.json({ task });
+      return res.json({
+        task: result.task,
+        ...(result.room ? { room: result.room } : {}),
+      });
     } catch (err) {
       console.error("task update failed", err);
       return res.status(500).json(errorMessage("Unable to update task."));

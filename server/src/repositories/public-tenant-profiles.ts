@@ -36,7 +36,7 @@ function marketplaceHostSelect(whereClause: string): string {
            CASE
              WHEN ${approvedProperty}
                AND COALESCE(r.payload->>'status', 'ready')
-                 NOT IN ('blocked', 'maintenance')
+                 NOT IN ('blocked', 'maintenance', 'cleaning')
                AND COALESCE(rt.payload->>'baseRate', '') ~ '^[0-9]+(\\.[0-9]+)?$'
              THEN (rt.payload->>'baseRate')::numeric
            END
@@ -45,7 +45,7 @@ function marketplaceHostSelect(whereClause: string): string {
            CASE
              WHEN ${approvedProperty}
                AND COALESCE(r.payload->>'status', 'ready')
-                 NOT IN ('blocked', 'maintenance')
+                 NOT IN ('blocked', 'maintenance', 'cleaning')
                AND COALESCE(r.payload->>'ratePerNight', '') ~ '^[0-9]+(\\.[0-9]+)?$'
              THEN (r.payload->>'ratePerNight')::numeric
            END

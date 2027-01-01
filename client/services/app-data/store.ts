@@ -305,10 +305,15 @@ export function applyAction(data: AppData, action: DataAction): AppData {
       };
     }
     case "task/add":
-      return {
-        ...data,
-        tasks: [action.task, ...data.tasks],
-      };
+      return data.tasks.some((task) => task.id === action.task.id)
+        ? {
+            ...data,
+            tasks: replaceById(data.tasks, action.task),
+          }
+        : {
+            ...data,
+            tasks: [action.task, ...data.tasks],
+          };
     case "task/update":
       return {
         ...data,

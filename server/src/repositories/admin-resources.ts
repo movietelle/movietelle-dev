@@ -363,7 +363,7 @@ export async function insertManualReservationTransaction(input: {
       if (!passesSoft) {
         throw new ManualBookingAbortError(
           409,
-          "This room is blocked, under maintenance, or has a date block overlapping the selected stay.",
+          "This room is blocked, under maintenance, being cleaned after checkout, or has a date block overlapping the selected stay.",
         );
       }
 

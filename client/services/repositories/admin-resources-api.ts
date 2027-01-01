@@ -194,7 +194,10 @@ export async function httpUpdatePayment(
   };
 }
 
-export async function httpUpdateTask(id: string, patch: Partial<StaffTask>) {
+export async function httpUpdateTask(
+  id: string,
+  patch: Partial<StaffTask>,
+): Promise<{ task: StaffTask; room?: Room }> {
   const response = await adminApiFetch(
     `${API_BASE}/api/admin/tasks/${encodeURIComponent(id)}`,
     {
@@ -206,6 +209,7 @@ export async function httpUpdateTask(id: string, patch: Partial<StaffTask>) {
   if (!response.ok) {
     await throwApiError(response, "Unable to update task.");
   }
+  return (await response.json()) as { task: StaffTask; room?: Room };
 }
 
 export async function httpUpdateSettings(

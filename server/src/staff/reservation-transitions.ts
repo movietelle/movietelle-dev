@@ -1,4 +1,5 @@
 import { STAFF_READINESS_STATUSES } from "../admin/resource-validation.js";
+import { findRoomReadyBlocker } from "../housekeeping/turnover-service.js";
 import { isReservationExpired } from "../guest/booking-errors.js";
 import { updateRoomReadinessInOrganization } from "../repositories/admin-resources.js";
 import { loadPropertyPayload } from "../repositories/staff-properties.js";
@@ -68,6 +69,7 @@ type StaffCheckoutResult = {
   reservation: Record<string, unknown>;
   checkOut: Record<string, unknown>;
   room: Record<string, unknown>;
+  task: Record<string, unknown>;
 };
 
 type IdDocumentResult = {
@@ -499,9 +501,9 @@ export async function checkoutReservation(
       return failure(409, "Check-out is only available for checked-in guests.");
     }
 
-    const { reservation, checkOut, room } = await applyStaffCheckout(row);
+    const { reservation, checkOut, room, task } = await applyStaffCheckout(row);
     await revokeReservationPasscode(row);
-    return { ok: true, data: { reservation, checkOut, room } };
+    return { ok: true, data: { reservation, checkOut, room, task } };
   } catch (error) {
     if (
       error instanceof Error &&
@@ -572,6 +574,15 @@ export async function updateStaffRoomReadiness(input: {
     return failure(400, "Readiness note must be under 300 characters.");
   }
   try {
+    if (input.status === "ready") {
+      const blocker = await findRoomReadyBlocker(
+        input.roomId,
+        input.organizationId,
+      );
+      if (blocker) {
+        return failure(409, blocker);
+      }
+    }
     const room = await updateRoomReadinessInOrganization({
       roomId: input.roomId,
       organizationId: input.organizationId,

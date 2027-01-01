@@ -246,6 +246,13 @@ export async function cleanupBookingFixture(
     `DELETE FROM room_stay_locks WHERE source_id LIKE $1 OR id LIKE $1`,
     [prefix],
   );
+  await pool.query(
+    `DELETE FROM staff_tasks
+     WHERE id LIKE $1
+        OR payload->>'reservationId' LIKE $2
+        OR payload->>'roomId' LIKE $2`,
+    [`htask_${prefix}`, prefix],
+  );
   await pool.query(`DELETE FROM rooms WHERE id LIKE $1`, [prefix]);
   await pool.query(`DELETE FROM room_types WHERE id LIKE $1`, [prefix]);
   await pool.query(`DELETE FROM properties WHERE id LIKE $1`, [prefix]);

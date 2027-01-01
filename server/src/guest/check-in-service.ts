@@ -1,3 +1,4 @@
+import { buildCheckoutHousekeepingTask } from "../housekeeping/turnover.js";
 import { completeReservationCheckout } from "../repositories/shared-reservation-checkout.js";
 import {
   loadCheckInRow,
@@ -423,6 +424,17 @@ export async function completeGuestCheckout(
       status: "cleaning",
       readinessNote: "Awaiting housekeeping after guest departure",
     };
+    const guestRoomPayload = row.room_payload as Record<string, unknown>;
+    const housekeepingTask = buildCheckoutHousekeepingTask({
+      reservationId: row.reservation_id,
+      checkoutId: checkOut.id,
+      roomId: row.room_id,
+      roomName:
+        typeof guestRoomPayload.name === "string"
+          ? guestRoomPayload.name
+          : null,
+      completedAt,
+    });
 
     await completeReservationCheckout({
       reservationId: row.reservation_id,
@@ -432,6 +444,7 @@ export async function completeGuestCheckout(
       checkOut: String(row.reservation_payload.checkOut ?? ""),
       reservation: updatedReservation,
       roomPayload,
+      housekeepingTask,
     });
 
     if (

@@ -1,5 +1,6 @@
 import { syncReservationStayLock } from "./booking-room-locks.js";
 import { withTransaction } from "../db/with-transaction.js";
+import { insertCheckoutHousekeepingTask } from "./housekeeping-tasks.js";
 
 export async function completeReservationCheckout(input: {
   reservationId: string;
@@ -9,6 +10,11 @@ export async function completeReservationCheckout(input: {
   checkOut: string;
   reservation: Record<string, unknown>;
   roomPayload: Record<string, unknown>;
+  /**
+   * Turnover task inserted in the same transaction so a checkout can never
+   * commit without its housekeeping task (and vice versa).
+   */
+  housekeepingTask?: Record<string, unknown>;
 }): Promise<void> {
   await withTransaction(async (client) => {
     await syncReservationStayLock(client, {
@@ -49,5 +55,8 @@ export async function completeReservationCheckout(input: {
         input.roomId,
       ],
     );
+    if (input.housekeepingTask) {
+      await insertCheckoutHousekeepingTask(client, input.housekeepingTask);
+    }
   });
 }

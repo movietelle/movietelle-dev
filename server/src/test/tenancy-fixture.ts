@@ -215,7 +215,7 @@ export async function seedTenancyFixture(): Promise<TenancyFixture> {
 
   await pool.query(
     `INSERT INTO staff_tasks (id, payload) VALUES
-     ($1, '{"id":"${fixture.taskA}","roomId":"${fixture.roomA}","status":"open","title":"Turnover"}'::jsonb)`,
+     ($1, '{"id":"${fixture.taskA}","roomId":"${fixture.roomA}","status":"pending","type":"housekeeping","assignee":"Unassigned","title":"Turnover"}'::jsonb)`,
     [fixture.taskA],
   );
 

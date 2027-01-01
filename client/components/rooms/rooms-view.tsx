@@ -474,6 +474,18 @@ function RoomEditDialog({
                 <option value="blocked">Blocked</option>
               </Select>
             </Field>
+            {data.tasks.some(
+              (task) =>
+                task.roomId === room.id &&
+                task.source === "checkout" &&
+                task.status !== "done",
+            ) ? (
+              <p className="rounded-control border border-warning/30 bg-warning/10 px-3 py-2 text-xs leading-5 text-warning">
+                An open housekeeping task is cleaning this room. Claim and
+                complete it from the dashboard queue to return the room to ready
+                and reopen bookings.
+              </p>
+            ) : null}
             <Field
               label="Readiness note"
               htmlFor="room-note"
@@ -661,6 +673,18 @@ export function RoomsView({
           );
         }),
     [data.rooms, data.properties, selectedPropertyId, status, query],
+  );
+
+  const openTurnoverRoomIds = useMemo(
+    () =>
+      new Set(
+        data.tasks
+          .filter(
+            (task) => task.source === "checkout" && task.status !== "done",
+          )
+          .map((task) => task.roomId),
+      ),
+    [data.tasks],
   );
 
   const scopedRoomTypes = useMemo(
@@ -937,29 +961,37 @@ export function RoomsView({
                           variant="ghost"
                           triggerClassName="h-7 rounded-control px-1.5 text-xs font-medium text-muted hover:bg-canvas hover:text-ink"
                           items={[
-                            ...quickStatuses.map((item) => ({
-                              label: item.label,
-                              icon: item.icon,
-                              disabled: room.status === item.value,
-                              onSelect: () => {
-                                void updateRoomReadiness(room.id, {
-                                  status: item.value,
-                                })
-                                  .then(() => {
-                                    toast.success(
-                                      `${room.name} marked ${item.value}`,
-                                    );
+                            ...quickStatuses.map((item) => {
+                              const readyBlocked =
+                                item.value === "ready" &&
+                                openTurnoverRoomIds.has(room.id);
+                              return {
+                                label: readyBlocked
+                                  ? "Ready after cleaning"
+                                  : item.label,
+                                icon: item.icon,
+                                disabled:
+                                  room.status === item.value || readyBlocked,
+                                onSelect: () => {
+                                  void updateRoomReadiness(room.id, {
+                                    status: item.value,
                                   })
-                                  .catch((error) => {
-                                    toast.error("Could not update status", {
-                                      description: userFacingError(
-                                        error,
-                                        "Try again shortly.",
-                                      ),
+                                    .then(() => {
+                                      toast.success(
+                                        `${room.name} marked ${item.value}`,
+                                      );
+                                    })
+                                    .catch((error) => {
+                                      toast.error("Could not update status", {
+                                        description: userFacingError(
+                                          error,
+                                          "Try again shortly.",
+                                        ),
+                                      });
                                     });
-                                  });
-                              },
-                            })),
+                                },
+                              };
+                            }),
                             {
                               label: "Mark occupied",
                               icon: (

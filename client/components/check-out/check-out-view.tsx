@@ -106,6 +106,13 @@ export function CheckOutView() {
         (record) => record.reservationId === selected.reservation.id,
       )
     : undefined;
+  const turnoverTask = selected
+    ? data.tasks.find(
+        (task) =>
+          task.source === "checkout" &&
+          task.reservationId === selected.reservation.id,
+      )
+    : undefined;
 
   const isLoading = !ready || !todayValue;
 
@@ -515,15 +522,45 @@ export function CheckOutView() {
               ) : null}
             </DrawerSection>
 
-            {selected.reservation.operationalStatus === "checked_in" ? (
-              <DrawerSection title="Housekeeping impact">
-                <p className="text-xs leading-5 text-muted">
-                  Completing check-out records the departure and returns{" "}
-                  <span className="font-medium text-ink">
-                    {selected.room.name}
-                  </span>{" "}
-                  to housekeeping.
-                </p>
+            {selected.reservation.operationalStatus === "checked_in" ||
+            selected.reservation.operationalStatus === "checked_out" ? (
+              <DrawerSection title="Housekeeping">
+                {selected.reservation.operationalStatus === "checked_in" ? (
+                  <p className="text-xs leading-5 text-muted">
+                    Completing check-out records the departure and returns{" "}
+                    <span className="font-medium text-ink">
+                      {selected.room.name}
+                    </span>{" "}
+                    to housekeeping. A cleaning task is created automatically
+                    and the room stays unbookable until it is completed.
+                  </p>
+                ) : turnoverTask ? (
+                  <div className="space-y-1.5">
+                    <p className="text-xs leading-5 text-muted">
+                      {turnoverTask.status === "done"
+                        ? `Cleaning completed by ${
+                            turnoverTask.completedBy?.trim() ||
+                            turnoverTask.assignee
+                          }. ${selected.room.name} is ready for the next arrival.`
+                        : turnoverTask.status === "in_progress"
+                          ? `Cleaning is in progress with ${turnoverTask.assignee}. ${selected.room.name} stays blocked from new bookings until the task is completed.`
+                          : `A cleaning task is queued for ${selected.room.name}. The room stays in cleaning and cannot be booked until staff claim and complete it.`}
+                    </p>
+                    <p className="text-[11px] font-medium tracking-wide text-ink uppercase">
+                      {turnoverTask.status === "done"
+                        ? "Cleaning complete · room ready"
+                        : turnoverTask.status === "in_progress"
+                          ? "Cleaning in progress"
+                          : "Awaiting housekeeping claim"}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-xs leading-5 text-muted">
+                    Check-out was recorded and {selected.room.name} is in
+                    cleaning. Complete its housekeeping task from the dashboard
+                    to reopen bookings.
+                  </p>
+                )}
               </DrawerSection>
             ) : null}
           </>

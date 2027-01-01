@@ -373,6 +373,15 @@ export interface StaffTask {
   assignee: string;
   roomId: string;
   dueAt: string;
+  /** "checkout" tasks are auto-created by guest/staff check-out. */
+  source?: "checkout" | string;
+  reservationId?: string;
+  checkoutId?: string;
+  claimedBy?: string | null;
+  claimedAt?: string | null;
+  completedBy?: string | null;
+  completedAt?: string | null;
+  createdAt?: string;
 }
 
 export interface AppSettings {

@@ -156,6 +156,13 @@ export async function cleanupStaffLifecycleFixture(): Promise<void> {
     `DELETE FROM registrations WHERE id LIKE $1 OR reservation_id LIKE $1`,
     [prefix],
   );
+  await pool.query(
+    `DELETE FROM staff_tasks
+     WHERE id LIKE $1
+        OR payload->>'reservationId' LIKE $2
+        OR payload->>'roomId' LIKE $2`,
+    [`htask_${prefix}`, prefix],
+  );
   await pool.query(`DELETE FROM reservations WHERE id LIKE $1`, [prefix]);
   await pool.query(`DELETE FROM guests WHERE id LIKE $1`, [prefix]);
   await pool.query(`DELETE FROM room_stay_locks WHERE source_id LIKE $1`, [

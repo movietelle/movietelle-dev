@@ -124,7 +124,14 @@ export function isPhysicalRoomAvailable(
   ignoreReservationId?: string,
 ): boolean {
   const room = data.rooms.find((item) => item.id === roomId);
-  if (!room || room.status === "blocked" || room.status === "maintenance") {
+  // "cleaning" rooms are mid-turnover after checkout and stay unbookable until
+  // their housekeeping task is completed and the room returns to "ready".
+  if (
+    !room ||
+    room.status === "blocked" ||
+    room.status === "maintenance" ||
+    room.status === "cleaning"
+  ) {
     return false;
   }
   const blockedByDates = (data.roomBlocks ?? []).some((block) => {

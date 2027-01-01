@@ -7,6 +7,7 @@ import type {
   Registration,
   Reservation,
   Room,
+  StaffTask,
 } from "@/types/domain";
 
 export interface CheckInContext {
@@ -72,6 +73,7 @@ export interface StaffReservationActionResult {
   checkIn?: CheckInRecord;
   checkOut?: CheckOutRecord;
   room?: Room;
+  task?: StaffTask;
 }
 
 export interface BookingVerificationError {

@@ -128,7 +128,10 @@ interface AppDataContextValue {
   recordPayment: (input: RecordPaymentInput) => Promise<Payment>;
   updatePayment: (id: string, patch: Partial<Payment>) => Promise<void>;
   createTask: (input: CreateTaskInput) => Promise<StaffTask>;
-  updateTask: (id: string, patch: Partial<StaffTask>) => Promise<void>;
+  updateTask: (
+    id: string,
+    patch: Partial<StaffTask>,
+  ) => Promise<{ task: StaffTask; room?: Room }>;
   updateSettings: (patch: Partial<AppData["settings"]>) => Promise<void>;
   addActivity: (activity: Activity) => void;
   beginBookingCheckout: (
@@ -588,6 +591,9 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       if (result.room) {
         dispatch({ type: "room/upsert", room: result.room });
       }
+      if (result.task) {
+        dispatch({ type: "task/add", task: result.task });
+      }
       if (result.checkOut) {
         dispatch({ type: "checkout/add", record: result.checkOut });
       }
@@ -939,8 +945,12 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       updatePayment,
       createTask,
       updateTask: async (id, patch) => {
-        await httpUpdateTask(id, patch);
-        dispatch({ type: "task/update", id, patch });
+        const saved = await httpUpdateTask(id, patch);
+        dispatch({ type: "task/update", id, patch: saved.task });
+        if (saved.room) {
+          dispatch({ type: "room/upsert", room: saved.room });
+        }
+        return saved;
       },
       updateSettings: async (patch) => {
         const settings = await httpUpdateSettings(patch);

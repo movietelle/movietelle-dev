@@ -295,6 +295,21 @@ if (!databaseUrl) {
       );
       assert.equal(badTaskRoom.status, 400);
 
+      // Staff can claim an open task in their own organization.
+      const claimTask = await httpJson(
+        baseUrl,
+        `/api/admin/tasks/${fixture.taskA}`,
+        {
+          method: "PATCH",
+          token: tokenStaffA,
+          organizationSlug: fixture.orgA.slug,
+          body: { status: "in_progress" },
+        },
+      );
+      assert.equal(claimTask.status, 200);
+
+      // ...and complete it through the enforced pending -> in_progress -> done
+      // state machine.
       const goodTask = await httpJson(
         baseUrl,
         `/api/admin/tasks/${fixture.taskA}`,

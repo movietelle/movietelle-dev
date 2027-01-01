@@ -221,6 +221,150 @@ if (!databaseUrl) {
       assert.equal(checkout.status, 200);
     });
 
+    it("creates one turnover task on checkout and readies the room only on completion", async () => {
+      const { seedStaffLifecycleFixture: reseed } = await import(
+        "./staff-lifecycle-fixture.js"
+      );
+      const turnover = await reseed();
+      const slug = turnover.org.slug;
+
+      const actOnReservation = (action: string) =>
+        httpJson(baseUrl, staffPath(turnover.reservation, action), {
+          method: "POST",
+          token: tokenStaff,
+          organizationSlug: slug,
+        });
+
+      assert.equal((await actOnReservation("under-review")).status, 200);
+      assert.equal((await actOnReservation("approve")).status, 200);
+      assert.equal((await actOnReservation("release-access")).status, 200);
+      assert.equal((await actOnReservation("confirm-arrival")).status, 200);
+
+      const checkout = await actOnReservation("checkout");
+      assert.equal(checkout.status, 200);
+      const checkoutBody = checkout.body as {
+        task?: { id: string; status: string; source: string };
+        room?: { status: string };
+      };
+      assert.ok(checkoutBody.task, "checkout should return the turnover task");
+      assert.equal(checkoutBody.task?.source, "checkout");
+      assert.equal(checkoutBody.task?.status, "pending");
+      assert.equal(checkoutBody.room?.status, "cleaning");
+      const taskId = checkoutBody.task!.id;
+
+      const countTurnoverTasks = async () => {
+        const result = await pool.query<{ count: string }>(
+          `SELECT count(*)::text AS count
+           FROM staff_tasks
+           WHERE payload->>'reservationId' = $1
+             AND payload->>'source' = 'checkout'`,
+          [turnover.reservation],
+        );
+        return result.rows[0].count;
+      };
+      assert.equal(await countTurnoverTasks(), "1");
+
+      // A repeated checkout is rejected by the status guard and must not
+      // create a second task.
+      assert.equal((await actOnReservation("checkout")).status, 409);
+      assert.equal(await countTurnoverTasks(), "1");
+
+      // The room cannot be forced ready while its turnover task is open.
+      const readyTooEarly = await httpJson(
+        baseUrl,
+        `/api/staff/rooms/${turnover.room}/readiness`,
+        {
+          method: "PATCH",
+          token: tokenStaff,
+          organizationSlug: slug,
+          body: { status: "ready" },
+        },
+      );
+      assert.equal(readyTooEarly.status, 409);
+
+      // Staff claim the task (pending -> in_progress).
+      const claim = await httpJson(baseUrl, `/api/admin/tasks/${taskId}`, {
+        method: "PATCH",
+        token: tokenStaff,
+        organizationSlug: slug,
+        body: { status: "in_progress" },
+      });
+      assert.equal(claim.status, 200);
+      const claimBody = claim.body as {
+        task: { status: string; assignee: string; claimedBy: string };
+      };
+      assert.equal(claimBody.task.status, "in_progress");
+      assert.equal(claimBody.task.claimedBy, turnover.users.staff);
+      assert.ok(claimBody.task.assignee.trim().length > 0);
+
+      // Completing the task returns the room to ready in the same action.
+      const complete = await httpJson(baseUrl, `/api/admin/tasks/${taskId}`, {
+        method: "PATCH",
+        token: tokenStaff,
+        organizationSlug: slug,
+        body: { status: "done" },
+      });
+      assert.equal(complete.status, 200);
+      const completeBody = complete.body as {
+        task: { status: string };
+        room?: { status: string };
+      };
+      assert.equal(completeBody.task.status, "done");
+      assert.equal(completeBody.room?.status, "ready");
+
+      const roomRow = await pool.query<{ payload: { status: string } }>(
+        `SELECT payload FROM rooms WHERE id = $1`,
+        [turnover.room],
+      );
+      assert.equal(roomRow.rows[0].payload.status, "ready");
+
+      // Replaying completion is idempotent (safe retries).
+      const completeAgain = await httpJson(
+        baseUrl,
+        `/api/admin/tasks/${taskId}`,
+        {
+          method: "PATCH",
+          token: tokenStaff,
+          organizationSlug: slug,
+          body: { status: "done" },
+        },
+      );
+      assert.equal(completeAgain.status, 200);
+      const completeAgainBody = completeAgain.body as {
+        task: { status: string };
+      };
+      assert.equal(completeAgainBody.task.status, "done");
+
+      // Completed tasks cannot move backwards.
+      const reopen = await httpJson(baseUrl, `/api/admin/tasks/${taskId}`, {
+        method: "PATCH",
+        token: tokenStaff,
+        organizationSlug: slug,
+        body: { status: "in_progress" },
+      });
+      assert.equal(reopen.status, 409);
+      const requeue = await httpJson(baseUrl, `/api/admin/tasks/${taskId}`, {
+        method: "PATCH",
+        token: tokenStaff,
+        organizationSlug: slug,
+        body: { status: "pending" },
+      });
+      assert.equal(requeue.status, 409);
+
+      // Once the task is complete, the readiness endpoint can set ready.
+      const readyAfter = await httpJson(
+        baseUrl,
+        `/api/staff/rooms/${turnover.room}/readiness`,
+        {
+          method: "PATCH",
+          token: tokenStaff,
+          organizationSlug: slug,
+          body: { status: "ready" },
+        },
+      );
+      assert.equal(readyAfter.status, 200);
+    });
+
     it("rejects reject-identity without a sufficient note", async () => {
       const { seedStaffLifecycleFixture: reseed } = await import(
         "./staff-lifecycle-fixture.js"

@@ -26,6 +26,12 @@
       }
     },
     {
+      "files": ["test/register.mjs"],
+      "rules": {
+        "no-underscore-dangle": "off"
+      }
+    },
+    {
       "files": [
         "app/**/*.{ts,tsx}",
         "components/**/*.{ts,tsx}",

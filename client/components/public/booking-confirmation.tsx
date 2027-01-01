@@ -647,6 +647,16 @@ function ConfirmationContent({ details }: { details: ConfirmationDetails }) {
               >
                 Open guest portal <ArrowRight className="size-4" aria-hidden />
               </Link>
+              <Link
+                href={`/check-out/${reservation.token}`}
+                className={buttonStyles({
+                  variant: "secondary",
+                  size: "md",
+                  className: "w-full",
+                })}
+              >
+                Express check-out <ArrowRight className="size-4" aria-hidden />
+              </Link>
             </CardBody>
           </Card>
 

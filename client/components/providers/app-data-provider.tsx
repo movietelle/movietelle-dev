@@ -5,6 +5,7 @@ import { useActiveOrganizationSlug } from "@/hooks/use-active-organization-slug"
 import { apiErrorStatus, userFacingError } from "@/lib/api-error";
 import { authClient } from "@/lib/auth/client";
 import { movietelleApi } from "@/services/api";
+import type { GuestCheckoutResult } from "@/services/contracts";
 import {
   emptyAppData,
   mergeWorkspaceSettings,
@@ -100,7 +101,7 @@ interface AppDataContextValue {
     notes: string;
     inventoryConfirmed: boolean;
     hostReview?: { rating: number; comment?: string };
-  }) => Promise<void>;
+  }) => Promise<GuestCheckoutResult>;
   markUnderReview: (reservationId: string) => Promise<void>;
   approveIdentity: (reservationId: string) => Promise<void>;
   releaseAccess: (reservationId: string) => Promise<void>;
@@ -426,6 +427,13 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         ),
       });
       dispatch({ type: "checkout/add", record: result.checkOut });
+      if (result.room) {
+        dispatch({ type: "room/upsert", room: result.room });
+      }
+      if (result.task) {
+        dispatch({ type: "task/add", task: result.task });
+      }
+      return result;
     },
     [],
   );

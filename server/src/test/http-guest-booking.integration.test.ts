@@ -414,7 +414,47 @@ if (!databaseUrl) {
         asRecord(asRecord(completed.body).reservation).operationalStatus,
         "checked_out",
       );
+      const completedBody = asRecord(completed.body);
+      assert.equal(completedBody.alreadyCheckedOut, false);
 
+      // Checkout hands the room to housekeeping exactly once.
+      const roomAfter = await pool.query<{ status: string }>(
+        `SELECT payload->>'status' AS status FROM rooms WHERE id = $1`,
+        [fixture.room],
+      );
+      assert.equal(roomAfter.rows[0]?.status, "cleaning");
+      const countTasks = async () => {
+        const result = await pool.query<{ count: string }>(
+          `SELECT count(*)::text AS count
+           FROM staff_tasks
+           WHERE payload->>'reservationId' = $1
+             AND payload->>'source' = 'checkout'`,
+          [resId],
+        );
+        return result.rows[0].count;
+      };
+      assert.equal(await countTasks(), "1");
+
+      // Repeating checkout is an idempotent replay, not a second action:
+      // still one housekeeping task, and no door code is echoed back.
+      const replay = await httpJson(
+        baseUrl,
+        `/api/guest/check-in/${portalToken}/checkout`,
+        {
+          method: "POST",
+          body: { inventoryConfirmed: true, notes: "Leaving now" },
+        },
+      );
+      assert.equal(replay.status, 200);
+      const replayBody = asRecord(replay.body);
+      assert.equal(replayBody.alreadyCheckedOut, true);
+      assert.equal(asRecord(replayBody.reservation).accessPasscode, undefined);
+      assert.equal(await countTasks(), "1");
+
+      await pool.query(
+        `DELETE FROM staff_tasks WHERE payload->>'reservationId' = $1`,
+        [resId],
+      );
       await pool.query(`DELETE FROM reservations WHERE id = $1`, [resId]);
       await pool.query(`DELETE FROM guests WHERE id = $1`, [guestId]);
     });

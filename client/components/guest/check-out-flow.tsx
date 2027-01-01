@@ -12,6 +12,7 @@ import { Select, Textarea } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { formatDateTime } from "@/lib/dates";
+import { formatCurrency } from "@/lib/format";
 import { userFacingError } from "@/lib/api-error";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -71,6 +72,9 @@ export function CheckOutFlow({ token }: { token: string }) {
   const [recordedCheckedOutAt, setRecordedCheckedOutAt] = useState<
     string | null
   >(null);
+  const [accessRevocation, setAccessRevocation] = useState<
+    "revoked" | "not_applicable" | "failed" | null
+  >(null);
   const [hostRating, setHostRating] = useState(0);
   const [hostReviewComment, setHostReviewComment] = useState("");
 
@@ -79,7 +83,7 @@ export function CheckOutFlow({ token }: { token: string }) {
       return;
     }
     try {
-      await submitGuestCheckout({
+      const result = await submitGuestCheckout({
         token: normalizedToken,
         notes: values.notes,
         inventoryConfirmed: values.inventory,
@@ -91,6 +95,7 @@ export function CheckOutFlow({ token }: { token: string }) {
               }
             : undefined,
       });
+      setAccessRevocation(result.accessRevocation ?? null);
       setRecordedCheckedOutAt(new Date().toISOString());
       await queryClient.invalidateQueries({
         queryKey: ["check-in-context", normalizedToken],
@@ -279,13 +284,19 @@ export function CheckOutFlow({ token }: { token: string }) {
             </h1>
             <p className="mt-3 max-w-lg text-sm leading-6 text-muted">
               Your departure for {property.name} has been recorded. Housekeeping
-              will verify the unit and a staff member will confirm final
-              inventory.
+              has been notified automatically and will verify the unit; a staff
+              member will confirm final inventory.
             </p>
             {displayedCheckedOutAt ? (
               <p className="mt-4 flex items-center gap-1.5 text-xs text-muted">
                 <Clock3 className="size-3.5" aria-hidden />
                 Recorded {formatDateTime(displayedCheckedOutAt)}
+              </p>
+            ) : null}
+            {reservation.balance > 0 ? (
+              <p className="mt-2 text-xs font-medium text-warning">
+                Additional charges of {formatCurrency(reservation.balance)}{" "}
+                remain due — the property will settle these with you directly.
               </p>
             ) : null}
             <div className="mt-6 flex flex-wrap justify-center gap-2">
@@ -313,8 +324,24 @@ export function CheckOutFlow({ token }: { token: string }) {
               aria-hidden
             />
             <p>
-              Room access instructions have been revoked for this completed
-              stay. Contact the property if you left anything behind.
+              {accessRevocation === "failed" ? (
+                <>
+                  Your check-out is complete. We couldn’t deactivate your door
+                  code automatically just now, so the front desk is finishing
+                  that step — if your code still works or you need anything,
+                  contact {property.managerName} at {property.managerPhone}.
+                </>
+              ) : accessRevocation === "revoked" ? (
+                <>
+                  Your door code has been deactivated. Contact the property if
+                  you left anything behind.
+                </>
+              ) : (
+                <>
+                  Room access for this completed stay has ended. Contact the
+                  property if you left anything behind.
+                </>
+              )}
             </p>
           </div>
         </Card>
@@ -356,6 +383,26 @@ export function CheckOutFlow({ token }: { token: string }) {
               noValidate
               className="space-y-5 px-5 py-6 sm:px-7"
             >
+              <div className="grid gap-3 rounded-control border border-line bg-canvas/50 px-4 py-3 sm:grid-cols-2">
+                <div>
+                  <p className="text-[11px] font-medium tracking-[0.08em] text-muted uppercase">
+                    Scheduled check-out
+                  </p>
+                  <p className="mt-1 text-[13px] font-medium text-ink">
+                    {formatDateTime(reservation.checkOut)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-medium tracking-[0.08em] text-muted uppercase">
+                    Additional charges
+                  </p>
+                  <p className="mt-1 text-[13px] font-medium text-ink">
+                    {reservation.balance > 0
+                      ? `${formatCurrency(reservation.balance)} due at departure`
+                      : "None — nothing extra due"}
+                  </p>
+                </div>
+              </div>
               <div className="space-y-3">
                 <div>
                   <Checkbox

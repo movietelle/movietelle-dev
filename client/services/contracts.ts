@@ -42,7 +42,7 @@ export interface MovietelleApi {
     notes?: string;
     inventoryConfirmed?: boolean;
     hostReview?: { rating: number; comment?: string };
-  }): Promise<{ reservation: Reservation; checkOut: CheckOutRecord }>;
+  }): Promise<GuestCheckoutResult>;
   getGuestExtensionOptions(token: string): Promise<ExtensionQuote>;
   extendGuestStay(token: string, hours: number): Promise<ExtensionResult>;
   activateGuestAccess(token: string): Promise<{
@@ -82,6 +82,15 @@ export interface StaffReservationActionResult {
   checkOut?: CheckOutRecord;
   room?: Room;
   task?: StaffTask;
+}
+
+export interface GuestCheckoutResult {
+  reservation: Reservation;
+  checkOut: CheckOutRecord;
+  room?: Room;
+  task?: import("@/types/domain").StaffTask;
+  alreadyCheckedOut?: boolean;
+  accessRevocation?: "revoked" | "not_applicable" | "failed";
 }
 
 export interface BookingVerificationError {

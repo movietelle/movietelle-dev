@@ -1,12 +1,12 @@
 import type {
   BookingVerificationError,
   CheckInContext,
+  GuestCheckoutResult,
   MovietelleApi,
   StaffReservationActionResult,
 } from "@/services/contracts";
 import type {
   AppData,
-  CheckOutRecord,
   ExtensionQuote,
   ExtensionResult,
   Registration,
@@ -177,10 +177,7 @@ export const httpMovietelleApi: MovietelleApi = {
     if (!response.ok) {
       throwBookingError(await parseBookingError(response));
     }
-    return (await response.json()) as {
-      reservation: Reservation;
-      checkOut: CheckOutRecord;
-    };
+    return (await response.json()) as GuestCheckoutResult;
   },
 
   async getGuestExtensionOptions(token) {

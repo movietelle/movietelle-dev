@@ -20,6 +20,10 @@ import {
 } from "./booking-errors.js";
 import { parseRegistrationInput } from "./registration-input.js";
 import { activateGuestAccess } from "./self-check-in-service.js";
+import {
+  getTtlockClient,
+  parseTtlockLockId,
+} from "../integrations/ttlock/index.js";
 import { findSettingsPayload } from "../repositories/booking-checkout.js";
 import { mergeWorkspaceSettings } from "../settings/workspace-defaults.js";
 
@@ -57,6 +61,16 @@ export type GuestCheckOut = {
 export type CheckOutResult = {
   reservation: Record<string, unknown>;
   checkOut: GuestCheckOut;
+  room?: Record<string, unknown>;
+  task?: Record<string, unknown>;
+  /** True when this request replayed an already-completed checkout. */
+  alreadyCheckedOut?: boolean;
+  /**
+   * Best-effort smart-lock revocation outcome. The checkout itself is already
+   * committed when this runs, so "failed" never rolls it back; the guest is
+   * told to retry or contact the front desk instead.
+   */
+  accessRevocation?: "revoked" | "not_applicable" | "failed";
 };
 
 const allowedUploadTypes = new Set([
@@ -134,8 +148,7 @@ export async function getCheckInContext(
       return rowResult;
     }
     const row = rowResult.data;
-    const { notes: _internalNotes, ...safeReservation } =
-      row.reservation_payload;
+    const safeReservation = safeGuestReservation(row.reservation_payload);
     const guestPayload =
       row.guest_payload && typeof row.guest_payload === "object"
         ? (row.guest_payload as Record<string, unknown>)
@@ -388,6 +401,81 @@ export async function prepareIdUpload(
   }
 }
 
+type AccessRevocation = NonNullable<CheckOutResult["accessRevocation"]>;
+
+/**
+ * Best-effort smart-lock revocation after a committed checkout. Never throws:
+ * a provider outage must not turn a recorded departure into an error the
+ * guest retries (which could double-book staff attention), so failures are
+ * reported back as "failed" for guest-facing recovery instructions.
+ */
+async function revokeGuestPasscode(row: CheckInRow): Promise<AccessRevocation> {
+  const ttlock = getTtlockClient();
+  const roomPayload = (row.room_payload ?? {}) as Record<string, unknown>;
+  const lockId = parseTtlockLockId(roomPayload.ttlockLockId);
+  const keyboardPwdId = row.reservation_payload.accessPasscodeId;
+  if (
+    !ttlock ||
+    lockId === null ||
+    typeof keyboardPwdId !== "number" ||
+    !Number.isInteger(keyboardPwdId)
+  ) {
+    return "not_applicable";
+  }
+  try {
+    await ttlock.deletePasscode({ lockId, keyboardPwdId });
+    return "revoked";
+  } catch (error) {
+    console.error("ttlock passcode revocation failed on guest checkout", {
+      reservationId: row.reservation_id,
+      error,
+    });
+    return "failed";
+  }
+}
+
+/**
+ * Guest-safe reservation view: internal notes always stripped, and door-code
+ * fields removed once the stay is finished so a completed stay never echoes
+ * a usable credential back to the browser.
+ */
+export function safeGuestReservation(
+  payload: Record<string, unknown>,
+): Record<string, unknown> {
+  const { notes: _internalNotes, ...safe } = payload;
+  const operational = String(safe.operationalStatus ?? "");
+  if (["checked_out", "cancelled", "expired"].includes(operational)) {
+    delete safe.accessPasscode;
+    delete safe.accessPasscodeId;
+  }
+  return safe;
+}
+
+/** Builds the idempotent replay response for an already-completed checkout. */
+async function replayCompletedGuestCheckout(
+  row: CheckInRow,
+): Promise<CheckOutResult> {
+  const payload = row.reservation_payload;
+  const completedAt =
+    typeof payload.checkedOutAt === "string" && payload.checkedOutAt
+      ? payload.checkedOutAt
+      : new Date().toISOString();
+  const accessRevocation = await revokeGuestPasscode(row);
+  return {
+    reservation: safeGuestReservation(payload),
+    checkOut: {
+      id: `cout-${row.reservation_id}`,
+      reservationId: row.reservation_id,
+      completedAt,
+      completedBy: "Guest portal",
+      inventoryConfirmed: true,
+      notes: "Departure confirmed in the guest portal.",
+    },
+    alreadyCheckedOut: true,
+    accessRevocation,
+  };
+}
+
 export async function completeGuestCheckout(
   rawToken: string,
   body: unknown,
@@ -419,6 +507,13 @@ export async function completeGuestCheckout(
       return rowResult;
     }
     const row = rowResult.data;
+
+    // Idempotent replay: a repeated tap (or a retry after a lost response)
+    // returns the completed checkout instead of erroring or re-running the
+    // turnover workflow. The housekeeping task already exists exactly once.
+    if (row.operational_status === "checked_out") {
+      return { ok: true, data: await replayCompletedGuestCheckout(row) };
+    }
 
     if (row.operational_status !== "checked_in") {
       return failure(
@@ -498,13 +593,20 @@ export async function completeGuestCheckout(
       }
     }
 
-    const { notes: _internalNotes, ...safeUpdatedReservation } =
-      updatedReservation;
+    // The checkout (and its housekeeping task) is committed at this point.
+    // Revoking the door code is best-effort: a TTLock outage is reported to
+    // the guest with retry/front-desk guidance, never rolled back.
+    const accessRevocation = await revokeGuestPasscode(row);
+
     return {
       ok: true,
       data: {
-        reservation: safeUpdatedReservation,
+        reservation: safeGuestReservation(updatedReservation),
         checkOut,
+        room: { ...roomPayload, id: row.room_id },
+        task: housekeepingTask,
+        alreadyCheckedOut: false,
+        accessRevocation,
       },
     };
   } catch (error) {
@@ -512,6 +614,14 @@ export async function completeGuestCheckout(
       error instanceof Error &&
       error.message === "RESERVATION_TRANSITION_CONFLICT"
     ) {
+      // A concurrent tap may have won the race and completed checkout first;
+      // treat that as the same successful outcome instead of an error.
+      const fresh = await loadCheckInRow(normalizeToken(rawToken)).catch(
+        () => null,
+      );
+      if (fresh && fresh.operational_status === "checked_out") {
+        return { ok: true, data: await replayCompletedGuestCheckout(fresh) };
+      }
       return failure(
         409,
         "invalid",

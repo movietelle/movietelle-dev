@@ -474,14 +474,17 @@ function ConfirmationContent({ details }: { details: ConfirmationDetails }) {
               <DetailList>
                 <DetailRow label="Lead guest" value={guest?.fullName ?? "—"} />
                 <DetailRow label="Phone" value={guest?.phone ?? "—"} />
-                <DetailRow
-                  label="Address"
-                  value={
-                    guest
-                      ? `${guest.address}, ${guest.city}, ${guest.country}`
-                      : "—"
-                  }
-                />
+                {guest &&
+                (guest.address?.trim() ||
+                  guest.city?.trim() ||
+                  guest.country?.trim()) ? (
+                  <DetailRow
+                    label="Address"
+                    value={[guest.address, guest.city, guest.country]
+                      .filter((part) => part?.trim())
+                      .join(", ")}
+                  />
+                ) : null}
                 {reservation.additionalGuests.length ? (
                   <DetailRow
                     label="Additional guests"
@@ -625,9 +628,20 @@ function ConfirmationContent({ details }: { details: ConfirmationDetails }) {
               <code className="block break-all rounded-control bg-canvas px-3 py-2 font-mono text-[11px] text-ink">
                 /check-in/{reservation.token}
               </code>
+              <Link
+                href={`/check-in/${reservation.token}`}
+                className={buttonStyles({
+                  variant: "primary",
+                  size: "lg",
+                  className: "w-full",
+                })}
+              >
+                Complete pre-arrival registration{" "}
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
               <Button
-                variant="primary"
-                size="lg"
+                variant="secondary"
+                size="md"
                 fullWidth
                 onClick={() => void copyPortalLink()}
               >
@@ -641,12 +655,6 @@ function ConfirmationContent({ details }: { details: ConfirmationDetails }) {
                   </>
                 )}
               </Button>
-              <Link
-                href={`/check-in/${reservation.token}`}
-                className={buttonStyles({ size: "md", className: "w-full" })}
-              >
-                Open guest portal <ArrowRight className="size-4" aria-hidden />
-              </Link>
               <Link
                 href={`/check-out/${reservation.token}`}
                 className={buttonStyles({

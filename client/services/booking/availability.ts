@@ -203,6 +203,11 @@ export function searchAvailability(
       );
       const availableRooms = availableRoomsForType(data, roomType, query);
       const hours = hoursBetween(query.checkIn, query.checkOut);
+      const subtotal = roomType.baseRate * hours;
+      // Display the same tax-inclusive total the server charges at checkout
+      // so the price never jumps between search and payment.
+      const taxRatePercent = Number(data.settings.taxRatePercent ?? 0);
+      const total = subtotal + Math.round(subtotal * (taxRatePercent / 100));
       return {
         roomType,
         property: propertyForType as Property,
@@ -210,7 +215,7 @@ export function searchAvailability(
         availableCount: availableRooms.length,
         hourlyRate: roomType.baseRate,
         hours,
-        total: roomType.baseRate * hours,
+        total,
       };
     })
     .filter((entry) => entry.property && entry.availableCount > 0);

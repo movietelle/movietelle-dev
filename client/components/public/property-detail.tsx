@@ -439,10 +439,10 @@ export function PublicPropertyDetail({ slug }: { slug: string }) {
                   hourlyRate={roomType.baseRate}
                   action={
                     <Link
-                      href={publicHref(`/search?property=${property.slug}`)}
+                      href={publicHref(`/book/${roomType.id}`)}
                       className={buttonStyles({ size: "sm" })}
                     >
-                      Check dates
+                      Reserve
                     </Link>
                   }
                 />

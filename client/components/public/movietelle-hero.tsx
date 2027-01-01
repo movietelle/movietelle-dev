@@ -365,7 +365,7 @@ export function MovietelleHero() {
         return;
       }
       params.set("q", trimmedWhere);
-      router.push(`/explore/search?${params.toString()}`);
+      router.push(`/search?${params.toString()}`);
       return;
     }
     router.push(`/search?${params.toString()}`);

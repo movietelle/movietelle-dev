@@ -135,6 +135,7 @@ export function SearchResultsView() {
     Math.floor(Number(params.get("children") ?? 0)) || 0,
   );
   const propertySlug = params.get("property") ?? "";
+  const freeTextQuery = (params.get("q") ?? "").trim().toLowerCase();
 
   const validation = validateStayWindow(
     checkIn,
@@ -147,7 +148,7 @@ export function SearchResultsView() {
     if (!ready || !validation.valid) {
       return [];
     }
-    return searchAvailability(data, {
+    const available = searchAvailability(data, {
       checkIn,
       checkOut,
       adults,
@@ -155,12 +156,21 @@ export function SearchResultsView() {
       propertySlug: propertySlug || undefined,
       now,
     });
+    if (!freeTextQuery) {
+      return available;
+    }
+    return available.filter((entry) =>
+      [entry.property.name, entry.property.city, entry.property.address]
+        .filter(Boolean)
+        .some((part) => part.toLowerCase().includes(freeTextQuery)),
+    );
   }, [
     adults,
     checkIn,
     checkOut,
     children,
     data,
+    freeTextQuery,
     now,
     propertySlug,
     ready,

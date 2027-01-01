@@ -31,7 +31,8 @@ export function MobileSearchSheet({
   const [propertyId, setPropertyId] = useState("all");
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
-  const [guests, setGuests] = useState(2);
+  const [adults, setAdults] = useState(2);
+  const [children, setChildren] = useState(0);
 
   const minimumHours = data.settings.minimumHours;
   const effectiveCheckIn =
@@ -72,8 +73,8 @@ export function MobileSearchSheet({
     if (effectiveCheckOut && effectiveCheckOut > effectiveCheckIn) {
       params.set("checkOut", effectiveCheckOut);
     }
-    params.set("adults", String(guests));
-    params.set("children", "0");
+    params.set("adults", String(adults));
+    params.set("children", String(children));
     onClose();
     router.push(`/search?${params.toString()}`);
   }
@@ -96,7 +97,7 @@ export function MobileSearchSheet({
       />
       <section
         aria-label="Search stays"
-        className={`absolute inset-x-0 bottom-0 rounded-t-[14px] border-t border-mt-line bg-mt-bg p-5 pb-7 shadow-[0_-16px_48px_rgba(20,16,16,0.22)] transition-transform duration-[320ms] ease-in-out ${
+        className={`absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-[14px] border-t border-mt-line bg-mt-bg p-5 pb-7 shadow-[0_-16px_48px_rgba(20,16,16,0.22)] transition-transform duration-[320ms] ease-in-out ${
           open ? "translate-y-0" : "translate-y-full"
         }`}
       >
@@ -163,32 +164,62 @@ export function MobileSearchSheet({
             </p>
           </div>
 
-          <div className="flex items-center justify-between pt-1">
-            <div>
-              <p className="text-[13.5px] font-semibold text-mt-ink">Guests</p>
-              <p className="text-[12px] text-mt-muted">Adults &amp; children</p>
-            </div>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                aria-label="Decrease guests"
-                onClick={() => setGuests((g) => Math.max(1, g - 1))}
-                className="flex size-8 cursor-pointer items-center justify-center rounded-full border border-mt-line text-mt-ink transition-colors hover:border-mt-ink"
+          <div className="space-y-3 pt-1">
+            {(
+              [
+                {
+                  label: "Adults",
+                  hint: "Ages 13+",
+                  value: adults,
+                  setValue: setAdults,
+                  min: 1,
+                },
+                {
+                  label: "Children",
+                  hint: "Ages 0–12",
+                  value: children,
+                  setValue: setChildren,
+                  min: 0,
+                },
+              ] as const
+            ).map((row) => (
+              <div
+                key={row.label}
+                className="flex items-center justify-between"
               >
-                <Minus className="size-3.5" aria-hidden />
-              </button>
-              <span className="min-w-5 text-center text-sm font-semibold text-mt-ink">
-                {guests}
-              </span>
-              <button
-                type="button"
-                aria-label="Increase guests"
-                onClick={() => setGuests((g) => Math.min(8, g + 1))}
-                className="flex size-8 cursor-pointer items-center justify-center rounded-full border border-mt-line text-mt-ink transition-colors hover:border-mt-ink"
-              >
-                <Plus className="size-3.5" aria-hidden />
-              </button>
-            </div>
+                <div>
+                  <p className="text-[13.5px] font-semibold text-mt-ink">
+                    {row.label}
+                  </p>
+                  <p className="text-[12px] text-mt-muted">{row.hint}</p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    aria-label={`Decrease ${row.label.toLowerCase()}`}
+                    disabled={row.value <= row.min}
+                    onClick={() =>
+                      row.setValue((v) => Math.max(row.min, v - 1))
+                    }
+                    className="flex size-8 cursor-pointer items-center justify-center rounded-full border border-mt-line text-mt-ink transition-colors hover:border-mt-ink disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Minus className="size-3.5" aria-hidden />
+                  </button>
+                  <span className="min-w-5 text-center text-sm font-semibold text-mt-ink">
+                    {row.value}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`Increase ${row.label.toLowerCase()}`}
+                    disabled={row.value >= 8}
+                    onClick={() => row.setValue((v) => Math.min(8, v + 1))}
+                    className="flex size-8 cursor-pointer items-center justify-center rounded-full border border-mt-line text-mt-ink transition-colors hover:border-mt-ink disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Plus className="size-3.5" aria-hidden />
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
 
           <button

@@ -21,8 +21,10 @@ import { useToday } from "@/hooks/use-today";
 import { userFacingError } from "@/lib/api-error";
 import {
   addHours,
+  datePart,
   formatDateTime,
   formatStayWindow,
+  hoursBetween,
   normalizeStayTimestamp,
 } from "@/lib/dates";
 import { formatCurrency } from "@/lib/format";
@@ -33,6 +35,7 @@ import {
 } from "@/lib/phone";
 import {
   calculateStayPricing,
+  depositIsAvailable,
   snapshotStayUnits,
   validateStayWindow,
 } from "@/controllers/stay-pricing";
@@ -66,8 +69,9 @@ const checkoutSchema = z.object({
     .string()
     .trim()
     .toLowerCase()
+    .min(3, "Enter your email address.")
     .refine(
-      (value) => !value || isStrictEmail(value),
+      isStrictEmail,
       "Enter a valid email address (e.g. name@domain.com).",
     ),
   phone: z
@@ -122,13 +126,11 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
   } | null>(null);
   const checkIn = stayOverride?.checkIn ?? defaultCheckIn;
   const checkOut = stayOverride?.checkOut ?? defaultCheckOut;
-  const adults = Math.max(
-    1,
-    Math.floor(Number(params.get("adults") ?? 2)) || 1,
+  const [adults, setAdults] = useState(() =>
+    Math.max(1, Math.floor(Number(params.get("adults") ?? 2)) || 1),
   );
-  const children = Math.max(
-    0,
-    Math.floor(Number(params.get("children") ?? 0)) || 0,
+  const [children, setChildren] = useState(() =>
+    Math.max(0, Math.floor(Number(params.get("children") ?? 0)) || 0),
   );
 
   const form = useForm<CheckoutValues>({
@@ -311,7 +313,7 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
                   <Skeleton className="h-10 w-full rounded-control" />
                 </div>
                 <div className="space-y-1.5 sm:col-span-2">
-                  <p className="text-xs font-medium text-ink">Street address</p>
+                  <p className="text-xs font-medium text-ink">Payment method</p>
                   <Skeleton className="h-10 w-full rounded-control" />
                 </div>
               </CardBody>
@@ -468,6 +470,22 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
         return;
       }
       setCreatedAttemptId(result.attempt.id);
+      // Chain straight into payment: the hold created above exists only to
+      // lock the room while paying, so guests shouldn't have to stop at an
+      // intermediate screen. If payment fails, the hold screen (with retry
+      // and cancel) takes over below.
+      try {
+        const paid = await processBookingPayment(result.attempt.id, "success");
+        if (paid.ok) {
+          router.push(`/booking/confirmation/${paid.confirmationToken}`);
+          return;
+        }
+        setPaymentError(paid.message);
+      } catch (error) {
+        setPaymentError(
+          userFacingError(error, "Unable to process payment right now."),
+        );
+      }
     } catch (error) {
       setPaymentError(
         userFacingError(error, "Unable to hold this room right now."),
@@ -550,13 +568,41 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
                   </span>
                 </span>
                 {!activeAttempt ? (
-                  <StayTimeFields
-                    idPrefix="checkout-stay"
-                    checkIn={checkIn}
-                    checkOut={checkOut}
-                    minimumHours={data.settings.minimumHours}
-                    onChange={(next) => setStayOverride(next)}
-                  />
+                  <>
+                    <label className="block" htmlFor="checkout-date">
+                      <span className="mb-1 block text-[11px] font-medium text-mt-muted">
+                        Check-in date
+                      </span>
+                      <Input
+                        id="checkout-date"
+                        type="date"
+                        value={datePart(checkIn)}
+                        min={today || undefined}
+                        onChange={(event) => {
+                          const date = event.target.value;
+                          if (!date) {
+                            return;
+                          }
+                          const time = checkIn.slice(11) || "14:00";
+                          const nextIn = `${date}T${time}`;
+                          setStayOverride({
+                            checkIn: nextIn,
+                            checkOut: addHours(
+                              nextIn,
+                              hoursBetween(checkIn, checkOut),
+                            ),
+                          });
+                        }}
+                      />
+                    </label>
+                    <StayTimeFields
+                      idPrefix="checkout-stay"
+                      checkIn={checkIn}
+                      checkOut={checkOut}
+                      minimumHours={data.settings.minimumHours}
+                      onChange={(next) => setStayOverride(next)}
+                    />
+                  </>
                 ) : null}
               </span>
               <span className="flex items-center gap-2">
@@ -569,6 +615,58 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
                       : ""}
                   </strong>
                   Sleeps up to {roomType.capacity}
+                  {!activeAttempt ? (
+                    <span className="mt-2 flex flex-col gap-2">
+                      <span className="flex items-center gap-2">
+                        <span className="w-16">Adults</span>
+                        <button
+                          type="button"
+                          aria-label="Decrease adults"
+                          disabled={adults <= 1}
+                          onClick={() => setAdults((v) => Math.max(1, v - 1))}
+                          className="flex size-8 items-center justify-center rounded-control border border-line bg-surface text-sm font-semibold disabled:opacity-40"
+                        >
+                          −
+                        </button>
+                        <span className="w-5 text-center tabular-nums">
+                          {adults}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Increase adults"
+                          disabled={adults + children >= roomType.capacity}
+                          onClick={() => setAdults((v) => v + 1)}
+                          className="flex size-8 items-center justify-center rounded-control border border-line bg-surface text-sm font-semibold disabled:opacity-40"
+                        >
+                          +
+                        </button>
+                      </span>
+                      <span className="flex items-center gap-2">
+                        <span className="w-16">Children</span>
+                        <button
+                          type="button"
+                          aria-label="Decrease children"
+                          disabled={children <= 0}
+                          onClick={() => setChildren((v) => Math.max(0, v - 1))}
+                          className="flex size-8 items-center justify-center rounded-control border border-line bg-surface text-sm font-semibold disabled:opacity-40"
+                        >
+                          −
+                        </button>
+                        <span className="w-5 text-center tabular-nums">
+                          {children}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Increase children"
+                          disabled={adults + children >= roomType.capacity}
+                          onClick={() => setChildren((v) => v + 1)}
+                          className="flex size-8 items-center justify-center rounded-control border border-line bg-surface text-sm font-semibold disabled:opacity-40"
+                        >
+                          +
+                        </button>
+                      </span>
+                    </span>
+                  ) : null}
                 </span>
               </span>
               <span className="flex items-center gap-2">
@@ -623,8 +721,9 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
                     <Field
                       label="Email address"
                       htmlFor="checkout-email"
+                      required
                       error={form.formState.errors.email?.message}
-                      hint="Optional. Confirmation and guest portal link."
+                      hint="For your confirmation and pre-arrival registration link."
                     >
                       <Input
                         id="checkout-email"
@@ -667,6 +766,53 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
                     </Badge>
                   </CardHeader>
                   <CardBody className="space-y-4">
+                    {depositIsAvailable(livePricing.total, data.settings) ? (
+                      <Field
+                        label="Payment option"
+                        htmlFor="checkout-payment-option"
+                      >
+                        <div
+                          id="checkout-payment-option"
+                          className="grid grid-cols-2 gap-2"
+                        >
+                          <Button
+                            type="button"
+                            variant={
+                              paymentOption === "full" ? "primary" : "outline"
+                            }
+                            size="sm"
+                            className="h-10 text-xs"
+                            aria-pressed={paymentOption === "full"}
+                            onClick={() =>
+                              form.setValue("paymentOption", "full", {
+                                shouldDirty: true,
+                              })
+                            }
+                          >
+                            Pay in full · {formatCurrency(livePricing.total)}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant={
+                              paymentOption === "deposit"
+                                ? "primary"
+                                : "outline"
+                            }
+                            size="sm"
+                            className="h-10 text-xs"
+                            aria-pressed={paymentOption === "deposit"}
+                            onClick={() =>
+                              form.setValue("paymentOption", "deposit", {
+                                shouldDirty: true,
+                              })
+                            }
+                          >
+                            Deposit ·{" "}
+                            {formatCurrency(livePricing.depositAmount)}
+                          </Button>
+                        </div>
+                      </Field>
+                    ) : null}
                     <Field
                       label="Payment method"
                       htmlFor="checkout-method"
@@ -686,20 +832,22 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
                         ))}
                       </Select>
                     </Field>
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      size="lg"
-                      fullWidth
-                      loading={submitting}
-                    >
-                      Continue to payment
-                      <ChevronRight className="size-4" aria-hidden />
-                    </Button>
-                    <p className="text-center text-[11px] leading-5 text-muted">
-                      This creates a temporary hold on the room for{" "}
-                      {data.settings.holdMinutes} minutes while you pay.
-                    </p>
+                    <div className="sticky bottom-3 z-10 lg:static">
+                      <Button
+                        type="submit"
+                        variant="primary"
+                        size="lg"
+                        fullWidth
+                        loading={submitting}
+                      >
+                        Pay {formatCurrency(livePricing.dueNow)}
+                        <ChevronRight className="size-4" aria-hidden />
+                      </Button>
+                      <p className="mt-2 text-center text-[11px] leading-5 text-muted">
+                        This creates a temporary hold on the room for{" "}
+                        {data.settings.holdMinutes} minutes while you pay.
+                      </p>
+                    </div>
                   </CardBody>
                 </Card>
               </div>
@@ -828,7 +976,7 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
                       Start a new booking
                     </Button>
                   ) : (
-                    <>
+                    <div className="sticky bottom-3 z-10 space-y-2 lg:static">
                       <Button
                         variant="primary"
                         size="lg"
@@ -847,7 +995,7 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
                       >
                         Cancel and release hold
                       </Button>
-                    </>
+                    </div>
                   )}
 
                   <p className="rounded-control bg-canvas px-3 py-2.5 text-[11px] leading-5 text-muted">

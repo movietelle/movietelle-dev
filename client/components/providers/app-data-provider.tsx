@@ -20,6 +20,7 @@ import {
   httpCreateManualReservation,
   httpCreatePayment,
   httpCreateTask,
+  httpExtendReservation,
   httpDeleteProperty,
   httpDeleteRoom,
   httpDeleteRoomType,
@@ -111,6 +112,10 @@ interface AppDataContextValue {
     reservationId: string,
     input: { checkIn: string; checkOut: string; roomId: string },
   ) => Promise<Reservation>;
+  extendReservation: (
+    reservationId: string,
+    hours: number,
+  ) => Promise<{ reservation: Reservation; additionalCost: number }>;
   createManualReservation: (
     input: ManualReservationInput,
   ) => Promise<ManualReservationCreated>;
@@ -625,6 +630,29 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     [invalidateAdminLists],
   );
 
+  const extendReservation = useCallback(
+    async (reservationId: string, hours: number) => {
+      const result = await httpExtendReservation(reservationId, hours);
+      dispatch({
+        type: "reservation/update",
+        id: reservationId,
+        patch: result.reservation,
+        activity: activity(
+          "checkout",
+          "Stay extended",
+          `Check-out moved to ${result.reservation.checkOut} (+${hours}h); additional ${result.additionalCost} charged to balance.`,
+          reservationId,
+        ),
+      });
+      invalidateAdminLists();
+      return {
+        reservation: result.reservation,
+        additionalCost: result.additionalCost,
+      };
+    },
+    [invalidateAdminLists],
+  );
+
   const cancelReservation = useCallback(
     async (reservationId: string) => {
       const patch = {
@@ -910,6 +938,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       completeCheckout,
       cancelReservation,
       reassignReservationStay,
+      extendReservation,
       createManualReservation,
       updateGuest: async (guest) => {
         await httpUpsertGuest(guest);
@@ -980,6 +1009,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       completeCheckout,
       cancelReservation,
       reassignReservationStay,
+      extendReservation,
       createManualReservation,
       deleteProperty,
       deleteRoomType,

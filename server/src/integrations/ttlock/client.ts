@@ -237,6 +237,54 @@ export class TtlockClient {
       );
     }
   }
+
+  /**
+   * Extends (or otherwise changes) the valid period of an existing custom
+   * passcode while keeping the same passcode value and id.
+   */
+  async changePasscodeValidity(input: {
+    lockId: number;
+    keyboardPwdId: number;
+    startDateMs: number;
+    endDateMs: number;
+    nowMs?: number;
+  }): Promise<void> {
+    const nowMs = input.nowMs ?? Date.now();
+    const accessToken = await this.getAccessToken(nowMs);
+
+    const body = new URLSearchParams({
+      clientId: this.config.clientId,
+      accessToken,
+      lockId: String(input.lockId),
+      keyboardPwdId: String(input.keyboardPwdId),
+      startDate: String(input.startDateMs),
+      endDate: String(input.endDateMs),
+      date: String(nowMs),
+    });
+
+    const response = await this.fetchImpl(
+      `${this.config.apiBaseUrl}/v3/keyboardPwd/change`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body,
+      },
+    );
+
+    if (!response.ok) {
+      throw new TtlockApiError(
+        `TTLock passcode update failed with HTTP ${response.status}.`,
+      );
+    }
+
+    const data = (await response.json()) as TtlockApiResponse;
+    if (typeof data.errcode === "number" && data.errcode !== 0) {
+      throw new TtlockApiError(
+        data.description || data.errmsg || "TTLock failed to update passcode.",
+        data.errcode,
+      );
+    }
+  }
 }
 
 let singletonClient: TtlockClient | null = null;

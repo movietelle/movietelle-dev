@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { useAppData } from "@/components/providers/app-data-provider";
 import { usePropertyFilter } from "@/components/providers/property-provider";
 import { ReservationCreateDialog } from "@/components/reservations/reservation-create-dialog";
+import { ReservationExtendDialog } from "@/components/reservations/reservation-extend-dialog";
 import { Alert } from "@/components/ui/alert";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge, StatusBadge } from "@/components/ui/badge";
@@ -288,6 +289,7 @@ export function ReservationsView({
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [editStayOpen, setEditStayOpen] = useState(false);
+  const [extendOpen, setExtendOpen] = useState(false);
   const [createBookingOpen, setCreateBookingOpen] = useState(false);
 
   useEffect(() => {
@@ -687,8 +689,16 @@ export function ReservationsView({
                 )
               }
               action={
-                isAdminOrOwner &&
-                canReassignStay(selected.reservation.operationalStatus) ? (
+                selected.reservation.operationalStatus === "checked_in" ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setExtendOpen(true)}
+                  >
+                    Extend stay
+                  </Button>
+                ) : isAdminOrOwner &&
+                  canReassignStay(selected.reservation.operationalStatus) ? (
                   <Button
                     variant="ghost"
                     size="sm"
@@ -951,6 +961,15 @@ export function ReservationsView({
                 "Dates, room, and pricing were saved after an availability check.",
             });
           }}
+        />
+      ) : null}
+
+      {selected ? (
+        <ReservationExtendDialog
+          key={`${selected.reservation.id}-extend-${extendOpen ? "open" : "closed"}`}
+          open={extendOpen}
+          reservationId={selected.reservation.id}
+          onClose={() => setExtendOpen(false)}
         />
       ) : null}
 

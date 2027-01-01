@@ -6,6 +6,10 @@ import { requireOrganizationMembership } from "../tenancy/membership.js";
 import { requireOrganization } from "../tenancy/organization.js";
 import { requireOrganizationRole } from "../tenancy/roles.js";
 import {
+  extendStaffReservation,
+  getStaffExtensionOptions,
+} from "../staff/extension-transitions.js";
+import {
   approveIdentification,
   checkoutReservation,
   confirmArrival,
@@ -93,6 +97,33 @@ staffReservationsRouter.post(
     const result = await checkoutReservation(
       String(req.params.id ?? ""),
       req.organization!.id,
+    );
+    return sendTransitionResult(res, result);
+  }),
+);
+
+staffReservationsRouter.get(
+  "/reservations/:id/extension-options",
+  asyncRoute(async (req, res) => {
+    const result = await getStaffExtensionOptions(
+      String(req.params.id ?? ""),
+      req.organization!.id,
+    );
+    return sendTransitionResult(res, result);
+  }),
+);
+
+staffReservationsRouter.post(
+  "/reservations/:id/extend",
+  asyncRoute(async (req, res) => {
+    const result = await extendStaffReservation(
+      String(req.params.id ?? ""),
+      req.organization!.id,
+      req.body,
+      {
+        userId: req.adminUser!.userId,
+        email: req.adminUser!.email,
+      },
     );
     return sendTransitionResult(res, result);
   }),

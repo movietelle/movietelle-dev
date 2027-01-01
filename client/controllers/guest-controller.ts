@@ -11,6 +11,14 @@ export function fetchCheckInContext(token: string) {
   return movietelleApi.getCheckInContext(token);
 }
 
+export function fetchGuestExtensionOptions(token: string) {
+  return movietelleApi.getGuestExtensionOptions(token);
+}
+
+export function extendGuestStay(token: string, hours: number) {
+  return movietelleApi.extendGuestStay(token, hours);
+}
+
 export function uploadGuestIdDocument(token: string, file: File) {
   return uploadRegistrationIdDocument(token, file);
 }

@@ -7,6 +7,10 @@ import {
   prepareIdUpload,
   submitRegistration,
 } from "../guest/check-in-service.js";
+import {
+  extendGuestStay,
+  getGuestExtensionOptions,
+} from "../guest/extension-service.js";
 
 export const guestCheckInRouter = Router();
 
@@ -43,6 +47,37 @@ guestCheckInRouter.post(
   "/check-in/:token/id-upload",
   asyncRoute(async (req, res) => {
     const result = await prepareIdUpload(
+      String(req.params.token ?? ""),
+      req.body,
+    );
+    if (!result.ok) {
+      return res
+        .status(result.status)
+        .json(bookingError(result.error.code, result.error.message));
+    }
+    return res.json(result.data);
+  }),
+);
+
+guestCheckInRouter.get(
+  "/check-in/:token/extensions",
+  asyncRoute(async (req, res) => {
+    const result = await getGuestExtensionOptions(
+      String(req.params.token ?? ""),
+    );
+    if (!result.ok) {
+      return res
+        .status(result.status)
+        .json(bookingError(result.error.code, result.error.message));
+    }
+    return res.json(result.data);
+  }),
+);
+
+guestCheckInRouter.post(
+  "/check-in/:token/extend",
+  asyncRoute(async (req, res) => {
+    const result = await extendGuestStay(
       String(req.params.token ?? ""),
       req.body,
     );

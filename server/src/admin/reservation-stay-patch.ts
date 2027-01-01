@@ -26,7 +26,7 @@ import {
   parseTtlockLockId,
 } from "../integrations/ttlock/index.js";
 
-function snapshotForAvailability(
+export function snapshotForAvailability(
   data: Awaited<ReturnType<typeof buildAppSnapshot>>,
 ) {
   return {

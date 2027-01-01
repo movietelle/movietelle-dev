@@ -1,6 +1,8 @@
 import type {
   Activity,
   AppData,
+  ExtensionQuote,
+  ExtensionResult,
   Guest,
   Payment,
   PaymentMethod,
@@ -247,6 +249,36 @@ export async function httpPatchReservation(
   }
   const body = (await response.json()) as { reservation: Reservation };
   return body.reservation;
+}
+
+export async function httpGetExtensionOptions(
+  reservationId: string,
+): Promise<ExtensionQuote> {
+  const response = await adminApiFetch(
+    `${API_BASE}/api/staff/reservations/${encodeURIComponent(reservationId)}/extension-options`,
+  );
+  if (!response.ok) {
+    await throwApiError(response, "Unable to load extension options.");
+  }
+  return (await response.json()) as ExtensionQuote;
+}
+
+export async function httpExtendReservation(
+  reservationId: string,
+  hours: number,
+): Promise<ExtensionResult> {
+  const response = await adminApiFetch(
+    `${API_BASE}/api/staff/reservations/${encodeURIComponent(reservationId)}/extend`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ hours }),
+    },
+  );
+  if (!response.ok) {
+    await throwApiError(response, "Unable to extend this stay.");
+  }
+  return (await response.json()) as ExtensionResult;
 }
 
 export async function httpCreateManualReservation(

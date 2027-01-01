@@ -1,5 +1,6 @@
 "use client";
 
+import { ExtendStayCard } from "@/components/guest/extend-stay-card";
 import { StaySummary } from "@/components/guest/stay-summary";
 import { useAppData } from "@/components/providers/app-data-provider";
 import { Badge } from "@/components/ui/badge";
@@ -500,13 +501,18 @@ export function CheckOutFlow({ token }: { token: string }) {
           )}
         </Card>
 
-        <StaySummary
-          reservation={reservation}
-          property={property}
-          room={room}
-          guestName={guest.fullName}
-          compact
-        />
+        <div className="space-y-5">
+          {canCheckOut ? (
+            <ExtendStayCard token={normalizedToken} reservation={reservation} />
+          ) : null}
+          <StaySummary
+            reservation={reservation}
+            property={property}
+            room={room}
+            guestName={guest.fullName}
+            compact
+          />
+        </div>
       </div>
     </div>
   );

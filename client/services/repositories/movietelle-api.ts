@@ -7,6 +7,8 @@ import type {
 import type {
   AppData,
   CheckOutRecord,
+  ExtensionQuote,
+  ExtensionResult,
   Registration,
   Reservation,
 } from "@/types/domain";
@@ -179,6 +181,31 @@ export const httpMovietelleApi: MovietelleApi = {
       reservation: Reservation;
       checkOut: CheckOutRecord;
     };
+  },
+
+  async getGuestExtensionOptions(token) {
+    const response = await fetch(
+      `${API_BASE}/api/guest/check-in/${encodeURIComponent(token)}/extensions`,
+    );
+    if (!response.ok) {
+      throwBookingError(await parseBookingError(response));
+    }
+    return (await response.json()) as ExtensionQuote;
+  },
+
+  async extendGuestStay(token, hours) {
+    const response = await fetch(
+      `${API_BASE}/api/guest/check-in/${encodeURIComponent(token)}/extend`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ hours }),
+      },
+    );
+    if (!response.ok) {
+      throwBookingError(await parseBookingError(response));
+    }
+    return (await response.json()) as ExtensionResult;
   },
 
   async markReservationUnderReview(reservationId) {

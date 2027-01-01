@@ -2,6 +2,8 @@ import type {
   AppData,
   CheckInRecord,
   CheckOutRecord,
+  ExtensionQuote,
+  ExtensionResult,
   Guest,
   Property,
   Registration,
@@ -41,6 +43,8 @@ export interface MovietelleApi {
     inventoryConfirmed?: boolean;
     hostReview?: { rating: number; comment?: string };
   }): Promise<{ reservation: Reservation; checkOut: CheckOutRecord }>;
+  getGuestExtensionOptions(token: string): Promise<ExtensionQuote>;
+  extendGuestStay(token: string, hours: number): Promise<ExtensionResult>;
   markReservationUnderReview(
     reservationId: string,
   ): Promise<StaffReservationActionResult>;

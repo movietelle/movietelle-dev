@@ -253,6 +253,12 @@ export async function cleanupBookingFixture(
         OR payload->>'roomId' LIKE $2`,
     [`htask_${prefix}`, prefix],
   );
+  await pool.query(
+    `DELETE FROM room_blocks
+     WHERE room_id IN (SELECT id FROM rooms WHERE id LIKE $1)
+        OR id LIKE $1`,
+    [prefix],
+  );
   await pool.query(`DELETE FROM rooms WHERE id LIKE $1`, [prefix]);
   await pool.query(`DELETE FROM room_types WHERE id LIKE $1`, [prefix]);
   await pool.query(`DELETE FROM properties WHERE id LIKE $1`, [prefix]);

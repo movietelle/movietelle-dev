@@ -324,6 +324,46 @@ export interface Reservation {
   accessPasscodeProvider?: "ttlock" | null;
   notes: string;
   createdAt: string;
+  extensions?: StayExtension[];
+}
+
+export interface StayExtension {
+  id: string;
+  hours: number;
+  previousCheckOut: string;
+  checkOut: string;
+  additionalCost: number;
+  totalAmount: number;
+  extendedAt: string;
+  extendedBy: string;
+  source: "guest" | "staff";
+}
+
+export interface ExtensionOption {
+  hours: number;
+  label: string;
+  newCheckOut: string;
+  totalHours: number;
+  additionalCost: number;
+  newTotal: number;
+  available: boolean;
+  reason: string | null;
+}
+
+export interface ExtensionQuote {
+  reservationId: string;
+  checkIn: string;
+  currentCheckOut: string;
+  currentTotal: number;
+  options: ExtensionOption[];
+}
+
+export interface ExtensionResult {
+  reservation: Reservation;
+  extension: StayExtension;
+  additionalCost: number;
+  newTotal: number;
+  balance: number;
 }
 
 export interface Payment {

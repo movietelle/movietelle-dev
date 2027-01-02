@@ -1,6 +1,6 @@
 "use client";
 
-import { useOrganizationScope } from "@/components/providers/organization-provider";
+import { useOrganizationScope } from "@/lib/organization-scope";
 import { hostDeskHref } from "@/lib/host-desk-path";
 import { useCallback } from "react";
 

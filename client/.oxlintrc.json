@@ -44,14 +44,40 @@
       }
     },
     {
-      "files": ["controllers/**/*.ts", "services/**/*.{ts,tsx}"],
+      "files": ["controllers/**/*.ts", "hooks/**/*.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
-            "patterns": ["@/components/**"]
+            "patterns": ["@/components/**", "@/app/**"]
           }
         ]
+      }
+    },
+    {
+      "files": ["services/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              "@/components/**",
+              "@/controllers/**",
+              "@/hooks/**",
+              "@/app/**"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["services/**/*.{ts,tsx}", "lib/**/*.{ts,tsx}"],
+      "excludeFiles": [
+        "services/repositories/**",
+        "lib/auth/sign-in-rate-limit.ts"
+      ],
+      "rules": {
+        "no-restricted-globals": ["error", "fetch"]
       }
     }
   ]

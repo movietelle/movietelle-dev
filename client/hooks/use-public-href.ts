@@ -1,6 +1,6 @@
 "use client";
 
-import { useOrganizationScope } from "@/components/providers/organization-provider";
+import { useOrganizationScope } from "@/lib/organization-scope";
 import { hostSlugFromPathname, publicSiteBase } from "@/lib/public-site-path";
 import { usePathname } from "next/navigation";
 import { useCallback, useMemo } from "react";

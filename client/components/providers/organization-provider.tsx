@@ -1,23 +1,8 @@
 "use client";
 
 import { setOrganizationSlugOverride } from "@/services/repositories/organization-headers";
-import {
-  createContext,
-  useContext,
-  useLayoutEffect,
-  useMemo,
-  type ReactNode,
-} from "react";
-
-type OrganizationContextValue = {
-  hostSlug: string | null;
-  publicBasePath: string;
-};
-
-const OrganizationContext = createContext<OrganizationContextValue>({
-  hostSlug: null,
-  publicBasePath: "",
-});
+import { OrganizationContext } from "@/lib/organization-scope";
+import { useLayoutEffect, useMemo, type ReactNode } from "react";
 
 export function OrganizationScopeProvider({
   hostSlug = null,
@@ -55,6 +40,4 @@ export function OrganizationProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function useOrganizationScope(): OrganizationContextValue {
-  return useContext(OrganizationContext);
-}
+export { useOrganizationScope } from "@/lib/organization-scope";

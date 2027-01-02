@@ -7,7 +7,7 @@ import { StaffProfileSettings } from "@/components/settings/staff-profile-settin
 import { Alert } from "@/components/ui/alert";
 import { Field } from "@/components/ui/field";
 import { Switch } from "@/components/ui/form-controls";
-import { Input, Select, Textarea } from "@/components/ui/input";
+import { Input, Textarea } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { useActiveOrganizationRole } from "@/hooks/use-active-organization-role";
@@ -83,9 +83,9 @@ const settingsSchema = z
     }),
     depositPolicy: z.enum(["percentage", "fixed"]),
     depositValue: z
-      .number({ error: "Enter a deposit value." })
-      .min(0, "Deposit value cannot be negative.")
-      .max(1_000_000, "Deposit value cannot exceed 1,000,000."),
+      .number({ error: "Enter a payment setting value." })
+      .min(0, "Payment setting cannot be negative.")
+      .max(1_000_000, "Payment setting cannot exceed 1,000,000."),
     holdMinutes: z
       .number({ error: "Enter a hold duration." })
       .int("Use whole minutes.")
@@ -113,7 +113,7 @@ const settingsSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["depositValue"],
-        message: "Percentage deposit cannot exceed 100%.",
+        message: "Percentage cannot exceed 100%.",
       });
     }
   });
@@ -259,8 +259,8 @@ function PortfolioPoliciesForm({
           <div className="px-6 pt-6 sm:px-8">
             <div className="max-w-2xl">
               <Alert tone="info">
-                Only hosts can modify portfolio policies, deposit rules, taxes,
-                and notification preferences. You are viewing these settings in
+                Only hosts can modify portfolio policies, taxes, and
+                notification preferences. You are viewing these settings in
                 read-only mode.
               </Alert>
             </div>
@@ -431,43 +431,13 @@ function PortfolioPoliciesForm({
                   Booking &amp; payments
                 </h2>
                 <p className="mt-1 text-xs text-muted">
-                  Deposit rules, temporary holds, taxes, and public cancellation
-                  terms.
+                  Temporary holds, taxes, and public cancellation terms.
+                  Bookings are paid in full upfront.
                 </p>
               </div>
 
               <div className="flex flex-col gap-4">
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field
-                    label="Deposit type"
-                    htmlFor="settings-deposit-policy"
-                    required
-                    error={errors.depositPolicy?.message}
-                  >
-                    <Select
-                      id="settings-deposit-policy"
-                      invalid={Boolean(errors.depositPolicy)}
-                      {...register("depositPolicy")}
-                    >
-                      <option value="percentage">Percentage of total</option>
-                      <option value="fixed">Fixed amount</option>
-                    </Select>
-                  </Field>
-                  <Field
-                    label="Deposit value"
-                    htmlFor="settings-deposit-value"
-                    required
-                    error={errors.depositValue?.message}
-                    hint="Percent for percentage deposits, pesos for fixed."
-                  >
-                    <Input
-                      id="settings-deposit-value"
-                      type="number"
-                      min={0}
-                      invalid={Boolean(errors.depositValue)}
-                      {...register("depositValue", { valueAsNumber: true })}
-                    />
-                  </Field>
                   <Field
                     label="Hold duration (minutes)"
                     htmlFor="settings-hold-minutes"

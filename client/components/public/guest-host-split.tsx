@@ -40,7 +40,8 @@ export function GuestHostSplit() {
               <div className="platform-hover-extra">
                 <ul className="platform-extra-bullets">
                   <li>
-                    <strong>30% deposit</strong> — lock dates early
+                    <strong>Paid upfront</strong> — your time slot is held
+                    instantly
                   </li>
                   <li>
                     <strong>Door code</strong> — released after check-in
@@ -91,7 +92,7 @@ export function GuestHostSplit() {
               <div className="platform-hover-extra">
                 <ul className="platform-extra-bullets">
                   <li>
-                    <strong>Live inventory</strong> — real-time nightly rates
+                    <strong>Live inventory</strong> — real-time hourly rates
                   </li>
                   <li>
                     <strong>Unified desk</strong> — IDs, rooms &amp; PINs synced

@@ -507,7 +507,7 @@ export function ReservationCreateDialog({
             <Field label="Payment status" htmlFor="mb-pay-status" required>
               <Select id="mb-pay-status" {...register("paymentStatus")}>
                 <option value="pending">Unpaid (pay on arrival)</option>
-                <option value="partial">Partial / deposit collected</option>
+                <option value="partial">Partially paid</option>
                 <option value="paid">Paid in full</option>
               </Select>
             </Field>
@@ -527,7 +527,7 @@ export function ReservationCreateDialog({
                 hint={
                   estimatedPricing
                     ? `Defaults to ${formatCurrency(estimatedPricing.depositAmount)} if left blank`
-                    : "Enter deposit amount collected"
+                    : "Enter amount collected"
                 }
                 error={errors.amountPaid?.message}
                 className="sm:col-span-2"

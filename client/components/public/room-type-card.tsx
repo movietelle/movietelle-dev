@@ -148,7 +148,7 @@ export function RoomTypeCard({
               </p>
               {total !== undefined ? (
                 <p className="mt-0.5 text-[11px] text-muted tabular-nums">
-                  {formatCurrency(total)} total stay
+                  {formatCurrency(total)} total for your hours
                 </p>
               ) : null}
             </div>

@@ -160,7 +160,7 @@ export function PropertyListingView() {
       <PublicPageHeading
         eyebrow="Properties"
         title="Find your kind of stay"
-        description="Compare locations, room types, and hourly rates before choosing your dates."
+        description="Compare locations, room types, and hourly rates before choosing your check-in time."
         actions={
           <PublicActionLink
             href={publicHref("/search")}

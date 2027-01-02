@@ -110,7 +110,7 @@ function WizardSkeleton() {
           </h2>
           <div className="space-y-2.5 text-sm">
             <Skeleton as="div" className="block">
-              Deluxe Suite · 2 nights
+              Deluxe Suite · 4 hours
             </Skeleton>
             <Skeleton as="div" className="block">
               Check-in Jan 15, 2026 · 14:00
@@ -573,6 +573,14 @@ export function RegistrationWizard({ token }: { token: string }) {
           >
             {step === 0 ? (
               <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+                <div className="rounded-control bg-canvas px-4 py-3 text-xs leading-5 text-muted sm:col-span-2">
+                  <span className="font-semibold text-ink">
+                    From your booking:
+                  </span>{" "}
+                  your name, email, and mobile number are already filled in —
+                  just confirm they match your ID. Add your home address and an
+                  emergency contact to continue.
+                </div>
                 <Field
                   label="Full name"
                   htmlFor="pg-fullName"

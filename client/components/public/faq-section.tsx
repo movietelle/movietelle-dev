@@ -9,11 +9,11 @@ const FAQS = [
     a: "Once your self-registration is verified and the host releases access for your stay, the entry instructions appear on your booking page.",
   },
   {
-    q: "Can I book with a deposit?",
-    a: "Yes—pay in full or lock your dates with a 30% deposit and settle the balance before arrival.",
+    q: "When do I pay?",
+    a: "Bookings are paid in full upfront when you reserve your time slot, so your confirmation is final right away.",
   },
   {
-    q: "Is late-night check-in supported?",
+    q: "Is late check-in supported?",
     a: "Yes—after access is released, entry instructions are on your booking page, so arrival isn't tied to a front desk's hours.",
   },
   {

@@ -113,8 +113,8 @@ export function PublicFooter() {
                 Cebu IT Park <em>&amp; Mactan</em>
               </h2>
               <p className="footer-promise-strip">
-                Book direct with independent hosts—transparent rates, 30%
-                deposit option, and 24/7 keyless check-in.
+                Book direct with independent hosts—transparent rates, paid in
+                full upfront, and 24/7 keyless check-in.
               </p>
               <div className="footer-invite-actions">
                 <Link href={publicHref("/search")} className="btn-primary">

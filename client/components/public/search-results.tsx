@@ -21,10 +21,7 @@ import {
   hoursBetween,
   normalizeStayTimestamp,
 } from "@/lib/dates";
-import { formatCurrency } from "@/lib/format";
 import {
-  configuredDepositAmount,
-  depositIsAvailable,
   searchAvailability,
   validateStayWindow,
 } from "@/controllers/stay-pricing";
@@ -100,7 +97,7 @@ function SearchRoomTypeSkeleton() {
                 <Skeleton>₱1,500</Skeleton>
               </p>
               <p className="mt-0.5 text-[11px] text-muted tabular-nums">
-                <Skeleton>₱6,000 total stay</Skeleton>
+                <Skeleton>₱6,000 total for 4 hours</Skeleton>
               </p>
             </div>
             <span className="inline-flex h-8 items-center rounded-control border border-line bg-surface px-3 text-xs font-medium text-muted">
@@ -189,14 +186,11 @@ export function SearchResultsView() {
 
   const isLoading = !ready || !today;
 
-  const depositAmount = (total: number) =>
-    configuredDepositAmount(total, data.settings);
-
   return (
     <PublicContainer>
       <PublicPageHeading
         eyebrow="Availability"
-        title="Rooms for your dates"
+        title="Rooms for your times"
         description={
           <Skeleton loading={isLoading}>
             {isLoading ? (
@@ -288,8 +282,6 @@ export function SearchResultsView() {
           </div>
           <div className="mt-4 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {results.map(({ roomType, property, availableCount, total }) => {
-              const deposit = depositAmount(total);
-              const showDeposit = depositIsAvailable(total, data.settings);
               return (
                 <RoomTypeCard
                   key={roomType.id}
@@ -300,7 +292,7 @@ export function SearchResultsView() {
                   hourlyRate={roomType.baseRate}
                   total={total}
                   action={
-                    <div className="flex flex-col gap-1.5">
+                    <div className="flex w-full flex-col gap-1.5 sm:w-auto">
                       <Link
                         href={`${publicHref(`/book/${roomType.id}`)}?${new URLSearchParams(
                           {
@@ -313,15 +305,12 @@ export function SearchResultsView() {
                         className={buttonStyles({
                           variant: "primary",
                           size: "sm",
+                          className:
+                            "w-full justify-center sm:w-auto sm:justify-start",
                         })}
                       >
                         Reserve
                       </Link>
-                      {showDeposit ? (
-                        <p className="text-right text-[10px] text-muted">
-                          or {formatCurrency(deposit)} deposit
-                        </p>
-                      ) : null}
                     </div>
                   }
                 />

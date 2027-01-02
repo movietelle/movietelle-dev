@@ -35,7 +35,6 @@ import {
 } from "@/lib/phone";
 import {
   calculateStayPricing,
-  depositIsAvailable,
   snapshotStayUnits,
   validateStayWindow,
 } from "@/controllers/stay-pricing";
@@ -81,7 +80,6 @@ const checkoutSchema = z.object({
       isStrictInternationalPhone,
       "Use country code + digits (e.g. +63 917 555 0101 or +1 415 555 0199).",
     ),
-  paymentOption: z.enum(["full", "deposit"]),
   method: z.enum(["GCash", "QR Ph"]),
 });
 
@@ -139,17 +137,16 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
       fullName: "",
       email: "",
       phone: "",
-      paymentOption: "full",
       method: "GCash",
     },
   });
 
-  const [watchedPaymentOption, watchedFullName, watchedEmail] = useWatch({
+  const [watchedFullName, watchedEmail] = useWatch({
     control: form.control,
-    name: ["paymentOption", "fullName", "email"],
+    name: ["fullName", "email"],
   });
-  const paymentOption: PaymentOption =
-    watchedPaymentOption === "deposit" ? "deposit" : "full";
+  // Bookings are always paid in full upfront.
+  const paymentOption: PaymentOption = "full";
   const fullNameValid =
     Boolean(watchedFullName?.trim()) &&
     isStrictPersonName(watchedFullName ?? "");
@@ -234,7 +231,6 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
       fullName: activeAttempt.guest.fullName,
       email: activeAttempt.guest.email,
       phone: activeAttempt.guest.phone,
-      paymentOption: activeAttempt.paymentOption,
       method: activeAttempt.method,
     });
   }, [activeAttempt, form]);
@@ -374,7 +370,7 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
         <Card>
           <EmptyState
             icon={<CalendarDays className="size-4" aria-hidden />}
-            title="Choose valid stay dates"
+            title="Choose a valid check-in and duration"
             description={validation.message}
             action={
               <Link
@@ -383,7 +379,7 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
                 )}
                 className={buttonStyles({ variant: "primary", size: "sm" })}
               >
-                Pick your dates
+                Pick check-in time
               </Link>
             }
           />
@@ -462,7 +458,7 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
         },
         additionalGuests: [],
         specialRequests: "",
-        paymentOption: values.paymentOption,
+        paymentOption: "full",
         method: values.method,
       });
       if (!result.ok) {
@@ -562,9 +558,15 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
                     <strong className="block text-ink">
                       {formatStayWindow(checkIn, checkOut)}
                     </strong>
-                    {livePricing.hours}{" "}
-                    {livePricing.hours === 1 ? "hour" : "hours"}
-                    {livePricing.hours === 24 ? " · Full day" : ""}
+                    <span className="mt-0.5 block">
+                      Check-in {formatDateTime(checkIn)}
+                    </span>
+                    <span className="block">
+                      {livePricing.hours}{" "}
+                      {livePricing.hours === 1 ? "hour" : "hours"}
+                      {livePricing.hours === 24 ? " · Full day" : ""} ·
+                      Check-out {formatDateTime(checkOut)}
+                    </span>
                   </span>
                 </span>
                 {!activeAttempt ? (
@@ -673,9 +675,11 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
                 <CreditCard className="size-4 text-primary" aria-hidden />
                 <span>
                   <strong className="block text-ink">
-                    {formatCurrency(displayedPricing.dueNow)} due now
+                    {formatCurrency(displayedPricing.dueNow)} paid upfront
                   </strong>
-                  {formatCurrency(displayedPricing.remainingBalance)} later
+                  {displayedPricing.remainingBalance > 0
+                    ? `${formatCurrency(displayedPricing.remainingBalance)} later`
+                    : "Paid in full"}
                 </span>
               </span>
             </CardBody>
@@ -702,6 +706,12 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
                     <Badge tone="neutral">Lead guest</Badge>
                   </CardHeader>
                   <CardBody className="grid gap-4 sm:grid-cols-2">
+                    <p className="text-[11px] leading-5 text-muted sm:col-span-2">
+                      No account needed. Use the lead guest&apos;s name as shown
+                      on their ID — we&apos;ll reuse these details for
+                      pre-arrival registration, so you won&apos;t re-enter them
+                      later.
+                    </p>
                     <Field
                       label="Full name"
                       htmlFor="checkout-name"
@@ -766,53 +776,6 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
                     </Badge>
                   </CardHeader>
                   <CardBody className="space-y-4">
-                    {depositIsAvailable(livePricing.total, data.settings) ? (
-                      <Field
-                        label="Payment option"
-                        htmlFor="checkout-payment-option"
-                      >
-                        <div
-                          id="checkout-payment-option"
-                          className="grid grid-cols-2 gap-2"
-                        >
-                          <Button
-                            type="button"
-                            variant={
-                              paymentOption === "full" ? "primary" : "outline"
-                            }
-                            size="sm"
-                            className="h-10 text-xs"
-                            aria-pressed={paymentOption === "full"}
-                            onClick={() =>
-                              form.setValue("paymentOption", "full", {
-                                shouldDirty: true,
-                              })
-                            }
-                          >
-                            Pay in full · {formatCurrency(livePricing.total)}
-                          </Button>
-                          <Button
-                            type="button"
-                            variant={
-                              paymentOption === "deposit"
-                                ? "primary"
-                                : "outline"
-                            }
-                            size="sm"
-                            className="h-10 text-xs"
-                            aria-pressed={paymentOption === "deposit"}
-                            onClick={() =>
-                              form.setValue("paymentOption", "deposit", {
-                                shouldDirty: true,
-                              })
-                            }
-                          >
-                            Deposit ·{" "}
-                            {formatCurrency(livePricing.depositAmount)}
-                          </Button>
-                        </div>
-                      </Field>
-                    ) : null}
                     <Field
                       label="Payment method"
                       htmlFor="checkout-method"
@@ -833,6 +796,13 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
                       </Select>
                     </Field>
                     <div className="sticky bottom-3 z-10 lg:static">
+                      <p className="mb-2 text-center text-[11px] leading-5 text-muted">
+                        {livePricing.hours}{" "}
+                        {livePricing.hours === 1 ? "hour" : "hours"} ×{" "}
+                        {formatCurrency(livePricing.hourlyRate)}/hour · Total{" "}
+                        {formatCurrency(livePricing.total)} · Due now{" "}
+                        {formatCurrency(livePricing.dueNow)} upfront
+                      </p>
                       <Button
                         type="submit"
                         variant="primary"
@@ -949,21 +919,21 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-muted">
-                        {activeAttempt.paymentOption === "deposit"
-                          ? "Deposit due now"
-                          : "Total due now"}
-                      </span>
+                      <span className="text-muted">Total due now</span>
                       <span className="text-lg font-semibold text-ink">
                         {formatCurrency(activeAttempt.pricing.dueNow)}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between gap-3 text-xs">
-                      <span className="text-muted">Remaining balance</span>
-                      <span className="text-ink">
-                        {formatCurrency(activeAttempt.pricing.remainingBalance)}
-                      </span>
-                    </div>
+                    {activeAttempt.pricing.remainingBalance > 0 ? (
+                      <div className="flex items-center justify-between gap-3 text-xs">
+                        <span className="text-muted">Remaining balance</span>
+                        <span className="text-ink">
+                          {formatCurrency(
+                            activeAttempt.pricing.remainingBalance,
+                          )}
+                        </span>
+                      </div>
+                    ) : null}
                   </div>
 
                   {holdInactive ? (

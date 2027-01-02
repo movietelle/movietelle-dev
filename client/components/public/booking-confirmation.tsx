@@ -72,7 +72,7 @@ function ConfirmationLoading() {
                 Payment successful
               </p>
               <h1 className="mt-1 text-2xl font-semibold tracking-[-0.035em] text-ink sm:text-3xl">
-                Your stay is confirmed
+                Your booking is confirmed
               </h1>
               <p className="mt-2 max-w-xl text-sm leading-6 text-muted">
                 A confirmation is ready for <Skeleton>Jamie Santos</Skeleton> at{" "}
@@ -96,7 +96,7 @@ function ConfirmationLoading() {
         <div className="space-y-5">
           <Card>
             <CardHeader>
-              <CardTitle>Your stay</CardTitle>
+              <CardTitle>Booking details</CardTitle>
               <Badge tone="success">
                 <CircleCheck className="size-3" aria-hidden /> Confirmed
               </Badge>
@@ -388,12 +388,30 @@ function ConfirmationContent({ details }: { details: ConfirmationDetails }) {
                 Payment successful
               </p>
               <h1 className="mt-1 text-2xl font-semibold tracking-[-0.035em] text-ink sm:text-3xl">
-                Your stay is confirmed
+                Your booking is confirmed
               </h1>
               <p className="mt-2 max-w-xl text-sm leading-6 text-muted">
                 A confirmation is ready for {guest?.fullName ?? "your party"} at{" "}
                 {property?.name}. Keep this page and your guest portal link
                 handy for arrival.
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <Link
+                  href={`/check-in/${reservation.token}`}
+                  className={buttonStyles({ variant: "primary", size: "lg" })}
+                >
+                  Complete registration &amp; self check-in{" "}
+                  <ArrowRight className="size-4" aria-hidden />
+                </Link>
+                <p className="text-[11px] leading-5 text-muted">
+                  No account needed — your private booking link above is enough.
+                </p>
+              </div>
+              <p className="mt-3 text-xs leading-6 font-medium text-ink">
+                Check-in {formatDateTime(reservation.checkIn)} · {hours}{" "}
+                {hours === 1 ? "hour" : "hours"} · Check-out{" "}
+                {formatDateTime(reservation.checkOut)} · Total{" "}
+                {formatCurrency(pricing?.total ?? reservation.totalAmount)}
               </p>
             </div>
           </div>
@@ -412,7 +430,7 @@ function ConfirmationContent({ details }: { details: ConfirmationDetails }) {
         <div className="space-y-5">
           <Card>
             <CardHeader>
-              <CardTitle>Your stay</CardTitle>
+              <CardTitle>Booking details</CardTitle>
               <Badge tone="success">
                 <CircleCheck className="size-3" aria-hidden /> Confirmed
               </Badge>
@@ -582,8 +600,9 @@ function ConfirmationContent({ details }: { details: ConfirmationDetails }) {
                   className="mt-1 size-3.5 shrink-0 text-primary"
                   aria-hidden
                 />
-                Check-in opens at {property?.checkInTime}. The property manager
-                can help with late arrivals.
+                Check-in is at {formatDateTime(reservation.checkIn)} and
+                check-out is by {formatDateTime(reservation.checkOut)}. The
+                property manager can help with late arrivals.
               </p>
               <p className="flex gap-2">
                 <FileText

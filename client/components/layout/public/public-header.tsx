@@ -29,16 +29,16 @@ const NAV_PREVIEWS: Record<PreviewKey, NavPreview> = {
   Properties: {
     kicker: "Properties",
     headline: "Find your kind of stay",
-    description: "Compare locations, room types, and nightly rates.",
+    description: "Compare locations, room types, and hourly rates.",
     href: "/properties",
     links: [{ label: "Properties", href: "/properties" }],
   },
   Rooms: {
     kicker: "Availability",
-    headline: "Rooms for your dates",
-    description: "Check open dates, live rates, and instant deposits.",
+    headline: "Rooms for your times",
+    description: "Check open times and live hourly rates — paid upfront.",
     href: "/search",
-    links: [{ label: "Rooms for your dates", href: "/search" }],
+    links: [{ label: "Rooms for your times", href: "/search" }],
   },
   "Check-in": {
     kicker: "Guest Portal",

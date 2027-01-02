@@ -42,11 +42,7 @@ import { runInTransaction } from "../repositories/shared-transaction.js";
 import { isReservationExpired } from "../guest/booking-errors.js";
 import { holdHolder, holdLimitReached } from "./hold-limits.js";
 import { processSimulatedPayment, type PaymentResult } from "./payment.js";
-import {
-  calculateStayPricing,
-  depositIsAvailable,
-  toPricingSnapshot,
-} from "./pricing.js";
+import { calculateStayPricing, toPricingSnapshot } from "./pricing.js";
 import {
   bookingId,
   bookingReference,
@@ -229,22 +225,15 @@ export async function beginPublicBooking(
       : "percentage") as "fixed" | "percentage",
     depositValue: Number(settings.depositValue ?? 0),
   };
+  // Public bookings are always paid in full upfront, whatever the
+  // client requests.
   const pricing = calculateStayPricing({
     hourlyRate,
     checkIn: input.checkIn,
     checkOut: input.checkOut,
     settings: pricingSettings,
-    paymentOption: input.paymentOption,
+    paymentOption: "full",
   });
-  if (
-    input.paymentOption === "deposit" &&
-    !depositIsAvailable(pricing.total, pricingSettings)
-  ) {
-    return {
-      ok: false as const,
-      message: "A deposit is not available for this stay. Choose full payment.",
-    };
-  }
 
   const availabilityData = {
     rooms: asArray<JsonRecord>(data.rooms).map((room) => ({
@@ -301,7 +290,7 @@ export async function beginPublicBooking(
     guest: input.guest,
     additionalGuests: input.additionalGuests,
     specialRequests: input.specialRequests,
-    paymentOption: input.paymentOption,
+    paymentOption: pricing.paymentOption,
     method: input.method,
     pricing: toPricingSnapshot(pricing, startedAt),
     status: "PENDING_PAYMENT",
@@ -842,13 +831,10 @@ export async function processPublicBookingPayment(
   const code = bookingReference(reservations);
   const portalToken = guestPortalToken();
   const confirmation = confirmationToken(reservations);
-  const paymentOption =
-    attempt.paymentOption === "deposit" ? "deposit" : "full";
+  const paymentOption = "full";
   const totalAmount = Number(pricing.total ?? 0);
   const remainingBalance = Number(pricing.remainingBalance ?? 0);
-  // A deposit that covers the whole stay is a full payment.
-  const paymentStatus =
-    paymentOption === "deposit" && remainingBalance > 0 ? "partial" : "paid";
+  const paymentStatus = remainingBalance > 0 ? "partial" : "paid";
 
   const payment = {
     id: bookingId("pay"),
@@ -911,9 +897,9 @@ export async function processPublicBookingPayment(
     reference: result.reference,
     createdAt: result.processedAt,
     note:
-      paymentOption === "deposit"
-        ? "Deposit collected. Remaining balance due later."
-        : "Full payment collected.",
+      remainingBalance > 0
+        ? "Part payment collected. Remaining balance due later."
+        : "Full payment collected upfront.",
   };
 
   let confirmedAttempt: JsonRecord = {

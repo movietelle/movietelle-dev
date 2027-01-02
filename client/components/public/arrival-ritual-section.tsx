@@ -19,7 +19,7 @@ const RITUAL_STEPS = [
     num: "01",
     title: "Instant confirmation",
     description:
-      "Pay in full or 30% deposit. Your booking reference and guest pass issue immediately.",
+      "Pay in full upfront. Your booking reference and guest pass issue immediately.",
     badge: "Confirmed",
   },
   {
@@ -292,23 +292,8 @@ export function ArrivalRitualSection() {
                                   <strong
                                     style={{ color: "var(--mt-success)" }}
                                   >
-                                    30% Deposit Paid
+                                    Paid in full
                                   </strong>
-                                </div>
-                                <div
-                                  style={{
-                                    marginTop: "8px",
-                                    paddingTop: "8px",
-                                    borderTop: "1px solid var(--mt-line)",
-                                    display: "flex",
-                                    justifyContent: "space-between",
-                                    fontSize: "11.5px",
-                                  }}
-                                >
-                                  <span style={{ color: "var(--mt-muted)" }}>
-                                    Balance due
-                                  </span>
-                                  <strong>Before arrival</strong>
                                 </div>
                                 <p
                                   style={{

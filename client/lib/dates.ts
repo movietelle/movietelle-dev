@@ -181,16 +181,6 @@ export function formatStayWindow(checkIn: string, checkOut: string): string {
   return `${startLabel} – ${endLabel}`;
 }
 
-export function nightsBetween(checkIn: string, checkOut: string): number {
-  const start = new Date(`${datePart(checkIn)}T12:00:00Z`).getTime();
-  const end = new Date(`${datePart(checkOut)}T12:00:00Z`).getTime();
-  return Math.max(0, Math.round((end - start) / DAY_MS));
-}
-
-export function calendarDaysUntil(fromDate: string, toDate: string): number {
-  return nightsBetween(fromDate, toDate);
-}
-
 export function hoursUntilArrival(
   checkIn: string,
   checkInTime: string,

@@ -157,21 +157,21 @@ export function ReservationCreateDialog({
   const selectedRoomType = selectedRoom
     ? data.roomTypes.find((rt) => rt.id === selectedRoom.roomTypeId)
     : undefined;
-  const nightlyRate =
-    selectedRoomType?.baseRate ?? selectedRoom?.ratePerNight ?? 0;
+  const hourlyRate =
+    selectedRoomType?.baseRate ?? selectedRoom?.hourlyRate ?? 0;
 
   const estimatedPricing = useMemo(() => {
-    if (!checkIn || !checkOut || checkOut <= checkIn || nightlyRate <= 0) {
+    if (!checkIn || !checkOut || checkOut <= checkIn || hourlyRate <= 0) {
       return null;
     }
     return calculateStayPricing({
-      hourlyRate: nightlyRate,
+      hourlyRate: hourlyRate,
       checkIn,
       checkOut,
       settings: data.settings,
       paymentOption: "full",
     });
-  }, [checkIn, checkOut, nightlyRate, data.settings]);
+  }, [checkIn, checkOut, hourlyRate, data.settings]);
 
   const onSubmit = handleSubmit(async (values) => {
     setSubmitError(null);
@@ -304,7 +304,7 @@ export function ReservationCreateDialog({
                     const rt = data.roomTypes.find(
                       (item) => item.id === room.roomTypeId,
                     );
-                    const rate = rt?.baseRate ?? room.ratePerNight;
+                    const rate = rt?.baseRate ?? room.hourlyRate;
                     const cap = rt?.capacity ?? room.capacity;
                     const unavailable =
                       room.status === "blocked" ||
@@ -315,8 +315,7 @@ export function ReservationCreateDialog({
                         value={room.id}
                         disabled={unavailable}
                       >
-                        {room.name} · {formatCurrency(rate)}/night · {cap}{" "}
-                        guests
+                        {room.name} · {formatCurrency(rate)}/hour · {cap} guests
                         {unavailable ? ` (${room.status})` : ""}
                       </option>
                     );

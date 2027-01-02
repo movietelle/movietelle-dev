@@ -179,9 +179,9 @@ export function PropertyDetailView({ propertyId }: { propertyId: string }) {
   const readyRoomsCount = rooms.filter(
     (room) => room.status === "ready",
   ).length;
-  const averageNightlyRate = rooms.length
+  const averageHourlyRate = rooms.length
     ? Math.round(
-        rooms.reduce((sum, room) => sum + room.ratePerNight, 0) / rooms.length,
+        rooms.reduce((sum, room) => sum + room.hourlyRate, 0) / rooms.length,
       )
     : 0;
   const locationSuffix = [property.city, property.province]
@@ -300,10 +300,10 @@ export function PropertyDetailView({ propertyId }: { propertyId: string }) {
         </div>
         <div className="px-6 py-5 sm:px-7">
           <dd className="font-heading text-3xl font-normal leading-none text-ink tabular-nums">
-            {formatCurrency(averageNightlyRate)}
+            {formatCurrency(averageHourlyRate)}
           </dd>
           <dt className="mt-2 font-brand text-[10px] font-semibold tracking-[0.14em] text-muted uppercase">
-            Avg. nightly rate
+            Avg. hourly rate
           </dt>
         </div>
       </dl>
@@ -461,7 +461,7 @@ export function PropertyDetailView({ propertyId }: { propertyId: string }) {
                   <Th>Room</Th>
                   <Th>Category &amp; floor</Th>
                   <Th>Capacity</Th>
-                  <Th>Nightly rate</Th>
+                  <Th>Hourly rate</Th>
                   <Th>Status</Th>
                 </tr>
               </Thead>
@@ -478,7 +478,7 @@ export function PropertyDetailView({ propertyId }: { propertyId: string }) {
                       {room.capacity} guests
                     </Td>
                     <Td className="text-[13px] text-ink tabular-nums">
-                      {formatCurrency(room.ratePerNight)}
+                      {formatCurrency(room.hourlyRate)}
                     </Td>
                     <Td>
                       <StatusBadge status={room.status} variant="flat" />

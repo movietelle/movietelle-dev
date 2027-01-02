@@ -49,8 +49,8 @@ const roomCreateSchema = z
       .int("Use whole guests.")
       .min(1, "Capacity must be at least one.")
       .max(20, "Capacity cannot exceed 20."),
-    ratePerNight: z
-      .number({ error: "Enter a nightly rate." })
+    hourlyRate: z
+      .number({ error: "Enter a hourly rate." })
       .min(1, "Rate must be at least ₱1."),
     sizeSqm: z
       .number({ error: "Enter a valid size." })
@@ -96,7 +96,7 @@ function emptyRoomValues(propertyId: string): RoomCreateInput {
     type: "",
     floor: "",
     capacity: 2,
-    ratePerNight: 2500,
+    hourlyRate: 2500,
     sizeSqm: undefined,
     amenities: ["Wi-Fi", "Air conditioning"],
     status: "ready",
@@ -130,7 +130,7 @@ async function resolveRoomTypeId(
     capacity: values.capacity,
     bedConfiguration: "Contact property for bed setup.",
     sizeSqm: resolvedSizeSqm,
-    baseRate: values.ratePerNight,
+    baseRate: values.hourlyRate,
     amenities: values.amenities,
     photos: [],
   };
@@ -235,7 +235,7 @@ export function RoomCreateDialog({
       "name",
       "type",
       "capacity",
-      "ratePerNight",
+      "hourlyRate",
       "status",
       "useTtlock",
     ],
@@ -348,7 +348,7 @@ export function RoomCreateDialog({
         type: values.type.trim(),
         floor: values.floor.trim(),
         capacity: values.capacity,
-        ratePerNight: values.ratePerNight,
+        hourlyRate: values.hourlyRate,
         sizeSqm: resolvedSizeSqm,
         status: values.status,
         amenities: values.amenities,
@@ -611,17 +611,17 @@ export function RoomCreateDialog({
                       </span>
                     ) : (
                       <span className="text-[11px] font-medium text-warning">
-                        Nightly rate required
+                        Hourly rate required
                       </span>
                     )}
                   </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field
-                      label="Nightly rate"
+                      label="Hourly rate"
                       htmlFor="create-room-rate"
                       required
-                      error={errors.ratePerNight?.message}
+                      error={errors.hourlyRate?.message}
                     >
                       <div className="relative">
                         <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs text-muted">
@@ -632,8 +632,8 @@ export function RoomCreateDialog({
                           type="number"
                           min={1}
                           className="pl-7 tabular-nums"
-                          invalid={Boolean(errors.ratePerNight)}
-                          {...register("ratePerNight", { valueAsNumber: true })}
+                          invalid={Boolean(errors.hourlyRate)}
+                          {...register("hourlyRate", { valueAsNumber: true })}
                         />
                       </div>
                     </Field>

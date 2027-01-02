@@ -69,7 +69,7 @@ export function snapshotStayUnits(pricing: PricingSnapshot): {
   hourlyRate: number;
 } {
   return {
-    hours: pricing.hours ?? (pricing.nights ?? 0) * 24,
-    hourlyRate: pricing.hourlyRate ?? (pricing.nightlyRate ?? 0) / 24,
+    hours: pricing.hours,
+    hourlyRate: pricing.hourlyRate,
   };
 }

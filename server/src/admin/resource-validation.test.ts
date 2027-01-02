@@ -19,7 +19,7 @@ describe("validateRoomUpsert", () => {
         name: "Room 101",
         status: "ready",
         capacity: 2,
-        ratePerNight: 3500,
+        hourlyRate: 3500,
         sizeSqm: 0,
       }),
       null,
@@ -30,7 +30,7 @@ describe("validateRoomUpsert", () => {
         name: "Room 102",
         status: "ready",
         capacity: 2,
-        ratePerNight: 3500,
+        hourlyRate: 3500,
       }),
       null,
     );

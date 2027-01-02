@@ -90,7 +90,7 @@ export function FeaturedProperties() {
           room.status !== "blocked" &&
           room.status !== "maintenance",
       )
-      .map((room) => room.ratePerNight);
+      .map((room) => room.hourlyRate);
     return roomRates.length ? Math.min(...roomRates) : 0;
   };
 

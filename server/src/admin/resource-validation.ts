@@ -56,10 +56,10 @@ export function validateRoomUpsert(
     return "Room capacity must be a whole number between 1 and 50.";
   }
   if (
-    room.ratePerNight !== undefined &&
-    !isFiniteNumberInRange(room.ratePerNight, 0, 10_000_000)
+    room.hourlyRate !== undefined &&
+    !isFiniteNumberInRange(room.hourlyRate, 0, 10_000_000)
   ) {
-    return "Room nightly rate must be a non-negative number.";
+    return "Room hourly rate must be a non-negative number.";
   }
   if (
     room.sizeSqm !== undefined &&

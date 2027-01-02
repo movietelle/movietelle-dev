@@ -146,7 +146,7 @@ function ReservationStayEditDialog({
 
   const rateForRoom = (room: Room) => {
     const rt = roomTypes.find((entry) => entry.id === room.roomTypeId);
-    return rt?.baseRate ?? room.ratePerNight;
+    return rt?.baseRate ?? room.hourlyRate;
   };
 
   const handleSave = (event: React.FormEvent) => {

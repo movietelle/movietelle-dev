@@ -52,8 +52,6 @@ export type BookingAttemptStatus =
 export interface PricingSnapshot {
   hourlyRate: number;
   hours: number;
-  nightlyRate?: number;
-  nights?: number;
   subtotal: number;
   taxRatePercent: number;
   taxAmount: number;
@@ -222,7 +220,7 @@ export interface Room {
   type: string;
   floor: string;
   capacity: number;
-  ratePerNight: number;
+  hourlyRate: number;
   sizeSqm: number;
   status: RoomStatus;
   archived?: boolean;

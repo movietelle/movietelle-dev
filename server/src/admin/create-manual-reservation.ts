@@ -37,21 +37,21 @@ export async function createManualReservationInOrganization(input: {
         };
       }
 
-      const nightlyRate = Number(
-        ctx.roomType?.baseRate ?? ctx.room.ratePerNight ?? 0,
+      const hourlyRate = Number(
+        ctx.roomType?.baseRate ?? ctx.room.hourlyRate ?? 0,
       );
-      if (!Number.isFinite(nightlyRate) || nightlyRate <= 0) {
+      if (!Number.isFinite(hourlyRate) || hourlyRate <= 0) {
         return {
           ok: false,
           status: 400,
-          message: "Room nightly rate must be greater than zero.",
+          message: "Room hourly rate must be greater than zero.",
         };
       }
 
       const settings = mergeWorkspaceSettings(ctx.settings);
       const paymentOption = "full" as const;
       const pricing = calculateStayPricing({
-        hourlyRate: nightlyRate,
+        hourlyRate: hourlyRate,
         checkIn: booking.checkIn,
         checkOut: booking.checkOut,
         settings,

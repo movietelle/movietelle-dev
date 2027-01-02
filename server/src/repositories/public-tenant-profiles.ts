@@ -46,8 +46,8 @@ function marketplaceHostSelect(whereClause: string): string {
              WHEN ${approvedProperty}
                AND COALESCE(r.payload->>'status', 'ready')
                  NOT IN ('blocked', 'maintenance', 'cleaning')
-               AND COALESCE(r.payload->>'ratePerNight', '') ~ '^[0-9]+(\\.[0-9]+)?$'
-             THEN (r.payload->>'ratePerNight')::numeric
+               AND COALESCE(r.payload->>'hourlyRate', '') ~ '^[0-9]+(\\.[0-9]+)?$'
+             THEN (r.payload->>'hourlyRate')::numeric
            END
          )
        )::text AS starting_rate,

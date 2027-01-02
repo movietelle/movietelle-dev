@@ -269,7 +269,7 @@ if (!databaseUrl) {
           name: "Scratch 101",
           type: "Scratch Suite",
           capacity: 2,
-          ratePerNight: 2500,
+          hourlyRate: 2500,
           sizeSqm: 0,
           status: "ready",
         },

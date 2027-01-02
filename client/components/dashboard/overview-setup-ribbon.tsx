@@ -291,8 +291,8 @@ export function OverviewSetupRibbon() {
   const summaryText =
     completedSteps === 1
       ? orgListingPending
-        ? `Add rooms and nightly rates for ${firstProperty?.name ?? "your property"} — host listing is in review.`
-        : `Add rooms and nightly rates for ${firstProperty?.name ?? "your property"} to make it bookable.`
+        ? `Add rooms and hourly rates for ${firstProperty?.name ?? "your property"} — host listing is in review.`
+        : `Add rooms and hourly rates for ${firstProperty?.name ?? "your property"} to make it bookable.`
       : completedSteps === 2
         ? `Submit ${firstProperty?.name ?? "your catalog"} for marketplace review — you can still edit properties and rates.`
         : "Your marketplace listing is in review — you can still edit properties and rates while waiting for approval.";

@@ -147,7 +147,7 @@ async function loadPricingBasis(ctx: ExtensionContext): Promise<PricingBasis> {
     await findRoomTypePayload(String(ctx.roomPayload.roomTypeId ?? "")),
   );
   const hourlyRate = Number(
-    roomTypePayload.baseRate ?? ctx.roomPayload.ratePerNight ?? 0,
+    roomTypePayload.baseRate ?? ctx.roomPayload.hourlyRate ?? 0,
   );
   const settings = asRecord(snapshot.settings);
   const paymentOption = "full" as const;

@@ -263,7 +263,7 @@ export async function mergeReservationStayPatch(
     await findRoomTypePayload(String(roomPayload.roomTypeId ?? "")),
   );
   const hourlyRate = Number(
-    roomTypePayload.baseRate ?? roomPayload.ratePerNight ?? 0,
+    roomTypePayload.baseRate ?? roomPayload.hourlyRate ?? 0,
   );
   const settings = asRecord(snapshot.settings);
   const paymentOption = "full" as const;

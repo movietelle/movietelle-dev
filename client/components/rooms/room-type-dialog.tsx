@@ -40,8 +40,8 @@ const roomTypeSchema = z.object({
     .min(1, "Capacity must be at least 1.")
     .max(20, "Capacity cannot exceed 20."),
   baseRate: z
-    .number({ error: "Enter a nightly rate." })
-    .min(1, "Nightly rate must be at least ₱1."),
+    .number({ error: "Enter a hourly rate." })
+    .min(1, "Hourly rate must be at least ₱1."),
   sizeSqm: z
     .number({ error: "Enter a valid size." })
     .min(1, "Size must be at least 1 sqm.")
@@ -327,7 +327,7 @@ export function RoomTypeDialog({
             </h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field
-                label="Base nightly rate"
+                label="Base hourly rate"
                 htmlFor="rt-rate"
                 required
                 error={errors.baseRate?.message}

@@ -73,7 +73,7 @@ export function assessPropertyPublicationReadiness(input: {
   });
   if (bookableTypes.length === 0) {
     issues.push(
-      "Add at least one room type with a nightly rate and guest capacity.",
+      "Add at least one room type with a hourly rate and guest capacity.",
     );
   }
 

@@ -212,7 +212,7 @@ export function PropertiesView() {
                 );
                 const avgRate = rooms.length
                   ? Math.round(
-                      rooms.reduce((sum, room) => sum + room.ratePerNight, 0) /
+                      rooms.reduce((sum, room) => sum + room.hourlyRate, 0) /
                         rooms.length,
                     )
                   : 0;

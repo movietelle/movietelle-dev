@@ -57,8 +57,8 @@ const roomSchema = z
       .int("Use whole guests.")
       .min(1, "Capacity must be at least one.")
       .max(20, "Capacity cannot exceed 20."),
-    ratePerNight: z
-      .number({ error: "Enter a nightly rate." })
+    hourlyRate: z
+      .number({ error: "Enter a hourly rate." })
       .min(1, "Rate must be at least ₱1."),
     sizeSqm: z
       .number({ error: "Enter a valid size." })
@@ -103,7 +103,7 @@ function valuesFromRoom(room: Room): RoomFormInput {
     type: room.type,
     floor: room.floor,
     capacity: room.capacity,
-    ratePerNight: room.ratePerNight,
+    hourlyRate: room.hourlyRate,
     sizeSqm: room.sizeSqm > 0 ? room.sizeSqm : undefined,
     status: room.status,
     readinessNote: room.readinessNote,
@@ -176,19 +176,19 @@ function RoomEditDialog({
             currentRoomType?.bedConfiguration ??
             "Contact property for bed setup.",
           sizeSqm: resolvedSizeSqm,
-          baseRate: values.ratePerNight,
+          baseRate: values.hourlyRate,
           amenities,
           photos: currentRoomType?.photos ?? [],
         });
         targetRoomTypeId = newTypeId;
       } else if (
-        matchedRoomType.baseRate !== values.ratePerNight ||
+        matchedRoomType.baseRate !== values.hourlyRate ||
         matchedRoomType.capacity !== values.capacity ||
         matchedRoomType.sizeSqm !== resolvedSizeSqm
       ) {
         await upsertRoomType({
           ...matchedRoomType,
-          baseRate: values.ratePerNight,
+          baseRate: values.hourlyRate,
           capacity: values.capacity,
           sizeSqm: resolvedSizeSqm,
         });
@@ -201,7 +201,7 @@ function RoomEditDialog({
         type: normalizedType,
         floor: values.floor,
         capacity: values.capacity,
-        ratePerNight: values.ratePerNight,
+        hourlyRate: values.hourlyRate,
         sizeSqm: resolvedSizeSqm,
         status: values.status,
         readinessNote: values.readinessNote,
@@ -401,10 +401,10 @@ function RoomEditDialog({
             </h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field
-                label="Nightly rate"
+                label="Hourly rate"
                 htmlFor="room-rate"
                 required
-                error={errors.ratePerNight?.message}
+                error={errors.hourlyRate?.message}
               >
                 <div className="relative">
                   <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs text-muted">
@@ -415,8 +415,8 @@ function RoomEditDialog({
                     type="number"
                     min={1}
                     className="pl-7 tabular-nums"
-                    invalid={Boolean(errors.ratePerNight)}
-                    {...register("ratePerNight", { valueAsNumber: true })}
+                    invalid={Boolean(errors.hourlyRate)}
+                    {...register("hourlyRate", { valueAsNumber: true })}
                   />
                 </div>
               </Field>
@@ -845,7 +845,7 @@ export function RoomsView({
                 <Th>Room</Th>
                 <Th>Property</Th>
                 <Th>Capacity</Th>
-                <Th>Nightly rate</Th>
+                <Th>Hourly rate</Th>
                 <Th>Status</Th>
                 <Th>Readiness</Th>
                 <Th className="text-right">Action</Th>
@@ -877,8 +877,8 @@ export function RoomsView({
                   typeof room.capacity === "number" &&
                   Number.isFinite(room.capacity);
                 const hasRate =
-                  typeof room.ratePerNight === "number" &&
-                  Number.isFinite(room.ratePerNight);
+                  typeof room.hourlyRate === "number" &&
+                  Number.isFinite(room.hourlyRate);
                 const readinessNote = room.readinessNote?.trim() ?? "";
 
                 return (
@@ -909,7 +909,7 @@ export function RoomsView({
                       {hasCapacity ? `${room.capacity} guests` : "—"}
                     </Td>
                     <Td className="whitespace-nowrap text-[13px] font-medium text-ink tabular-nums">
-                      {hasRate ? formatCurrency(room.ratePerNight) : "—"}
+                      {hasRate ? formatCurrency(room.hourlyRate) : "—"}
                     </Td>
                     <Td className="whitespace-nowrap">
                       <StatusBadge status={room.status} variant="flat" />
@@ -1046,7 +1046,7 @@ export function RoomsView({
               setStatus("all");
             }}
             emptyTitle="No rooms yet"
-            emptyDescription="Add a room to a property to track readiness and nightly rates."
+            emptyDescription="Add a room to a property to track readiness and hourly rates."
             emptyAction={
               isAdminOrOwner && data.properties.length ? (
                 <Button

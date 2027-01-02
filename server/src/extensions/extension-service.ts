@@ -137,8 +137,6 @@ type PricingBasis = {
   minimumHours: number;
   pricingSettings: {
     taxRatePercent: number;
-    depositPolicy: "percentage" | "fixed";
-    depositValue: number;
   };
   paymentOption: "full";
 };
@@ -161,9 +159,6 @@ async function loadPricingBasis(ctx: ExtensionContext): Promise<PricingBasis> {
     ),
     pricingSettings: {
       taxRatePercent: Number(settings.taxRatePercent ?? 12),
-      depositPolicy:
-        settings.depositPolicy === "fixed" ? "fixed" : "percentage",
-      depositValue: Number(settings.depositValue ?? 30),
     },
     paymentOption,
   };
@@ -391,10 +386,7 @@ export async function extendReservation(
       taxAmount: pricing.taxAmount,
       total: pricing.total,
       paymentOption: pricing.paymentOption,
-      depositPolicy: pricing.depositPolicy,
-      depositValue: pricing.depositValue,
       dueNow: pricing.dueNow,
-      remainingBalance: pricing.remainingBalance,
       capturedAt: nowIso,
     },
     paymentSnapshot: {
@@ -402,7 +394,6 @@ export async function extendReservation(
       ...(paymentRecord ? { method: payment.method } : {}),
       option: "full",
       amountPaid: paidAmount + chargedAmount,
-      remainingBalance: 0,
       status: paymentStatus,
       reference: paymentRecord
         ? String(paymentRecord.reference)

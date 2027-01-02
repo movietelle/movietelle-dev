@@ -13,11 +13,7 @@ export interface StayPricing {
   taxAmount: number;
   total: number;
   paymentOption: PaymentOption;
-  depositPolicy: AppSettings["depositPolicy"];
-  depositValue: number;
-  depositAmount: number;
   dueNow: number;
-  remainingBalance: number;
 }
 
 export function calculateStayPricing({
@@ -38,7 +34,6 @@ export function calculateStayPricing({
   const subtotal = hourlyRate * hours;
   const taxAmount = Math.round(subtotal * (settings.taxRatePercent / 100));
   const total = subtotal + taxAmount;
-  const depositAmount = total;
   const dueNow = total;
   return {
     hours,
@@ -48,11 +43,7 @@ export function calculateStayPricing({
     taxAmount,
     total,
     paymentOption: "full" as PaymentOption,
-    depositPolicy: settings.depositPolicy,
-    depositValue: settings.depositValue,
-    depositAmount,
     dueNow,
-    remainingBalance: Math.max(0, total - dueNow),
   };
 }
 
@@ -68,10 +59,7 @@ export function toPricingSnapshot(
     taxAmount: pricing.taxAmount,
     total: pricing.total,
     paymentOption: pricing.paymentOption,
-    depositPolicy: pricing.depositPolicy,
-    depositValue: pricing.depositValue,
     dueNow: pricing.dueNow,
-    remainingBalance: pricing.remainingBalance,
     capturedAt,
   };
 }

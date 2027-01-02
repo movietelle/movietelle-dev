@@ -5,8 +5,6 @@ import { validateWorkspaceSettingsPatch } from "./workspace-defaults.js";
 test("accepts a valid settings patch", () => {
   assert.equal(
     validateWorkspaceSettingsPatch({
-      depositPolicy: "fixed",
-      depositValue: 5000,
       holdMinutes: 30,
       taxRatePercent: 12,
       requireIdUpload: false,
@@ -26,16 +24,12 @@ test("rejects out-of-range and non-numeric values", () => {
     /holdMinutes/,
   );
   assert.match(
-    String(validateWorkspaceSettingsPatch({ depositValue: "30" })),
-    /depositValue/,
+    String(validateWorkspaceSettingsPatch({ minimumHours: "4" })),
+    /minimumHours/,
   );
 });
 
 test("rejects invalid enums and booleans", () => {
-  assert.match(
-    String(validateWorkspaceSettingsPatch({ depositPolicy: "half" })),
-    /depositPolicy/,
-  );
   assert.match(
     String(validateWorkspaceSettingsPatch({ requireIdUpload: "yes" })),
     /requireIdUpload/,

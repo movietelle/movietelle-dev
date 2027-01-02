@@ -273,9 +273,6 @@ export async function mergeReservationStayPatch(
     checkOut,
     settings: {
       taxRatePercent: Number(settings.taxRatePercent ?? 12),
-      depositPolicy:
-        settings.depositPolicy === "fixed" ? "fixed" : "percentage",
-      depositValue: Number(settings.depositValue ?? 30),
     },
     paymentOption,
   });
@@ -304,10 +301,7 @@ export async function mergeReservationStayPatch(
     taxAmount: pricing.taxAmount,
     total: pricing.total,
     paymentOption: pricing.paymentOption,
-    depositPolicy: pricing.depositPolicy,
-    depositValue: pricing.depositValue,
     dueNow: pricing.dueNow,
-    remainingBalance: pricing.remainingBalance,
     capturedAt: now,
   };
 

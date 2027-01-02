@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { validateWorkspaceSettingsPatch } from "../settings/workspace-defaults.js";
 import { mergePaymentPatch } from "../tenancy/payment-patch.js";
 import {
   STAFF_READINESS_STATUSES,
@@ -131,25 +130,6 @@ describe("mergePaymentPatch", () => {
     assert.equal(
       mergePaymentPatch(basePayment, { reservationId: "res-2" }).ok,
       false,
-    );
-  });
-});
-
-describe("workspace settings validation", () => {
-  it("rejects percentage depositValue above 100", () => {
-    assert.notEqual(
-      validateWorkspaceSettingsPatch({
-        depositPolicy: "percentage",
-        depositValue: 150,
-      }),
-      null,
-    );
-    assert.equal(
-      validateWorkspaceSettingsPatch({
-        depositPolicy: "percentage",
-        depositValue: 50,
-      }),
-      null,
     );
   });
 });

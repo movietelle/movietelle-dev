@@ -146,8 +146,6 @@ export async function seedBookingFixture(): Promise<BookingFixture> {
         propertyName: "Booking Property",
         holdMinutes: 15,
         taxRatePercent: 0,
-        depositPolicy: "percentage",
-        depositValue: 50,
       }),
     ],
   );

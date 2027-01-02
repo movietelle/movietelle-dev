@@ -90,13 +90,11 @@ export async function createManualReservationInOrganization(input: {
       const pricingSnapshot = {
         ...toPricingSnapshot(pricing, createdAt),
         dueNow: paidAmount,
-        remainingBalance,
       };
       const paymentSnapshot = {
         method: booking.paymentMethod,
         option: paymentOption,
         amountPaid: paidAmount,
-        remainingBalance,
         status: resolvedPaymentStatus,
         reference: paidAmount > 0 ? reference : "",
         paidAt: paidAmount > 0 ? createdAt : null,

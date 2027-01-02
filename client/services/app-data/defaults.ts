@@ -16,8 +16,6 @@ export function defaultWorkspaceSettings(): AppData["settings"] {
       payment: true,
       housekeeping: false,
     },
-    depositPolicy: "percentage",
-    depositValue: 30,
     holdMinutes: 15,
     taxRatePercent: 12,
     minimumHours: DEFAULT_MINIMUM_BOOKING_HOURS,

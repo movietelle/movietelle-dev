@@ -111,8 +111,6 @@ test("pricing multiplies the hourly rate by booked hours", () => {
     checkOut: "2032-08-10T18:00",
     settings: {
       taxRatePercent: 12,
-      depositPolicy: "percentage",
-      depositValue: 30,
     },
     paymentOption: "full",
   });
@@ -122,7 +120,6 @@ test("pricing multiplies the hourly rate by booked hours", () => {
   assert.equal(pricing.total, 2240);
   assert.equal(pricing.paymentOption, "full");
   assert.equal(pricing.dueNow, 2240);
-  assert.equal(pricing.remainingBalance, 0);
   const snapshot = toPricingSnapshot(pricing, "2032-08-10T00:00:00Z");
   assert.equal(snapshot.hours, 4);
   assert.equal(snapshot.hourlyRate, 500);

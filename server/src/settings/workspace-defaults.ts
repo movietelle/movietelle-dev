@@ -15,8 +15,6 @@ export type WorkspaceSettings = {
     payment: boolean;
     housekeeping: boolean;
   };
-  depositPolicy: "percentage" | "fixed";
-  depositValue: number;
   holdMinutes: number;
   taxRatePercent: number;
   minimumHours: number;
@@ -38,8 +36,6 @@ export function defaultWorkspaceSettings(): WorkspaceSettings {
       payment: true,
       housekeeping: false,
     },
-    depositPolicy: "percentage",
-    depositValue: 30,
     holdMinutes: 15,
     taxRatePercent: 12,
     minimumHours: DEFAULT_MINIMUM_BOOKING_HOURS,
@@ -51,7 +47,6 @@ const NUMBER_RULES: Record<
   string,
   { min: number; max: number; integer?: boolean }
 > = {
-  depositValue: { min: 0, max: 1_000_000 },
   holdMinutes: { min: 1, max: 1440, integer: true },
   minimumHours: { min: 1, max: 24, integer: true },
   taxRatePercent: { min: 0, max: 100 },
@@ -83,20 +78,6 @@ export function validateWorkspaceSettingsPatch(
     ) {
       return `${key} must be a ${rule.integer ? "whole " : ""}number between ${rule.min} and ${rule.max}.`;
     }
-  }
-  if (
-    patch.depositPolicy !== undefined &&
-    patch.depositPolicy !== "percentage" &&
-    patch.depositPolicy !== "fixed"
-  ) {
-    return "depositPolicy must be 'percentage' or 'fixed'.";
-  }
-  if (
-    patch.depositPolicy === "percentage" &&
-    typeof patch.depositValue === "number" &&
-    patch.depositValue > 100
-  ) {
-    return "depositValue must be between 0 and 100 when depositPolicy is 'percentage'.";
   }
   for (const key of ["requireIdUpload", "autoReleaseAccess"] as const) {
     if (patch[key] !== undefined && typeof patch[key] !== "boolean") {

@@ -210,10 +210,6 @@ export async function beginPublicBooking(
   const hourlyRate = Number(roomType.baseRate ?? 0);
   const pricingSettings = {
     taxRatePercent: Number(settings.taxRatePercent ?? 0),
-    depositPolicy: (settings.depositPolicy === "fixed"
-      ? "fixed"
-      : "percentage") as "fixed" | "percentage",
-    depositValue: Number(settings.depositValue ?? 0),
   };
   const pricing = calculateStayPricing({
     hourlyRate,
@@ -813,7 +809,10 @@ export async function processPublicBookingPayment(
   const confirmation = confirmationToken(reservations);
   const paymentOption = "full";
   const totalAmount = Number(pricing.total ?? 0);
-  const remainingBalance = Number(pricing.remainingBalance ?? 0);
+  const remainingBalance = Math.max(
+    0,
+    totalAmount - Number(pricing.dueNow ?? 0),
+  );
   const paymentStatus = remainingBalance > 0 ? "partial" : "paid";
 
   const payment = {
@@ -848,7 +847,6 @@ export async function processPublicBookingPayment(
       method: attempt.method,
       option: paymentOption,
       amountPaid: dueNow,
-      remainingBalance,
       status: paymentStatus,
       reference: result.reference,
       paidAt: result.processedAt,

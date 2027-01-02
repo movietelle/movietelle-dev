@@ -644,14 +644,6 @@ adminResourcesRouter.patch(
         ...currentSettings,
         ...patch,
       });
-      if (
-        mergedSettings.depositPolicy === "percentage" &&
-        mergedSettings.depositValue > 100
-      ) {
-        return res
-          .status(400)
-          .json(errorMessage("Percentage deposit cannot exceed 100%."));
-      }
       await upsertSettingsRow({ organizationId, settings: mergedSettings });
       return res.json({ settings: mergedSettings });
     } catch (err) {

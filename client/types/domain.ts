@@ -59,10 +59,7 @@ export interface PricingSnapshot {
   taxAmount: number;
   total: number;
   paymentOption: PaymentOption;
-  depositPolicy: "percentage" | "fixed";
-  depositValue: number;
   dueNow: number;
-  remainingBalance: number;
   capturedAt: string;
 }
 
@@ -70,7 +67,6 @@ export interface PaymentSnapshot {
   method: PaymentMethod;
   option: PaymentOption;
   amountPaid: number;
-  remainingBalance: number;
   status: PaymentStatus;
   reference: string;
   paidAt: string;
@@ -437,8 +433,6 @@ export interface AppSettings {
     payment: boolean;
     housekeeping: boolean;
   };
-  depositPolicy: "percentage" | "fixed";
-  depositValue: number;
   holdMinutes: number;
   taxRatePercent: number;
   minimumHours: number;

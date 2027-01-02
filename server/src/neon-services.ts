@@ -1,4 +1,5 @@
-import { pool, pingPostgres } from "./db.js";
+import { pool } from "./db.js";
+import { pingPostgres } from "./repositories/health.js";
 import { env } from "./env.js";
 import { smokeObjectStorage } from "./storage.js";
 

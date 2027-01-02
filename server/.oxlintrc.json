@@ -22,6 +22,37 @@
           }
         ]
       }
+    },
+    {
+      "files": ["src/routes/**/*.ts", "src/middleware/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": ["**/repositories/**"]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/repositories/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              "**/booking/**",
+              "**/tenancy/**",
+              "**/guest/**",
+              "**/public/**",
+              "**/admin/**",
+              "**/settings/**",
+              "**/staff/**",
+              "**/routes/**"
+            ]
+          }
+        ]
+      }
     }
   ]
 }

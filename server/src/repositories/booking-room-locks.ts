@@ -1,6 +1,6 @@
 import type { PoolClient } from "pg";
 import { withTransaction } from "../db/with-transaction.js";
-import { bookingId } from "../booking/records.js";
+import { bookingId } from "../lib/ids.js";
 import { asDbTimestamp, localTimestampExpr } from "./stay-timestamps.js";
 
 const HOLD_SWEEP_ADVISORY_LOCK_KEY = 714_932_111;

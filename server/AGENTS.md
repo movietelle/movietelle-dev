@@ -14,6 +14,7 @@ Dependencies flow one way: **route/controller → domain service → repository*
 - `routes/*` and `middleware/*` are thin: parse/validate input → call a domain service → map the typed result to an HTTP status/body.
 - Domain services live in `booking/`, `tenancy/`, `guest/`, `public/`, `admin/`, `settings/`, `staff/`.
 - `repositories/*` owns all data access: `pool.query`, `client.query`, and `withTransaction`. Routes and domain services must never import `db*` or issue SQL (enforced by `server/.oxlintrc.json`).
+- Enforced by oxlint: routes/middleware cannot import `repositories/*`; repositories cannot import domain modules (`booking/`, `tenancy/`, `guest/`, `public/`, `admin/`, `settings/`, `staff/`, `routes/`).
 - Policy helpers stay with their domain (e.g. role checks in `tenancy/organization-members.ts`, ownership in `tenancy/resource-ownership.ts`).
 
 ## Auth, tenancy & routes

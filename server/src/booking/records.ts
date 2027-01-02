@@ -1,13 +1,11 @@
 import { randomBytes } from "node:crypto";
 
+export { bookingId } from "../lib/ids.js";
+
 interface ReservationRef {
   code?: string;
   token?: string;
   confirmationToken?: string | null;
-}
-
-export function bookingId(prefix: string): string {
-  return `${prefix}-${crypto.randomUUID().replaceAll("-", "").slice(0, 10)}`;
 }
 
 export function bookingReference(reservations: ReservationRef[]): string {

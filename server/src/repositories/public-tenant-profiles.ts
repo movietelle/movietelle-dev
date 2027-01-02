@@ -2,7 +2,7 @@ import { pool } from "../db.js";
 import {
   marketplaceListingSqlClause,
   propertyMarketplaceListingSqlClause,
-} from "../tenancy/listing-status.js";
+} from "./listing-sql.js";
 
 export type MarketplaceHostRow = {
   id: string;

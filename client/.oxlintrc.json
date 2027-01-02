@@ -42,6 +42,17 @@
       "rules": {
         "no-restricted-globals": ["error", "fetch"]
       }
+    },
+    {
+      "files": ["controllers/**/*.ts", "services/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": ["@/components/**"]
+          }
+        ]
+      }
     }
   ]
 }

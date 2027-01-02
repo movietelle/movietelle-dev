@@ -1,30 +1,32 @@
 import { Router } from "express";
 import { asyncRoute } from "../async-route.js";
 import {
-  deletePropertyInOrganization,
-  deleteRoomInOrganization,
-  deleteRoomTypeInOrganization,
-  persistPaymentUpdate,
-  selectPaymentPayloadInOrganization,
-  selectPaymentsForReservation,
-  selectPropertyPayload,
-  selectReservationPayloadInOrganization,
-  selectSettingsPayload,
-  upsertGuestRow,
-  upsertPropertyRow,
-  upsertRoomRow,
-  upsertRoomTypeRow,
-  upsertSettingsRow,
-  upsertTaskRow,
-} from "../repositories/admin-resources.js";
-import {
-  createManualReservationInOrganization,
-  parseManualReservationInput,
-} from "../admin/create-manual-reservation.js";
+  createManualReservation,
+  createPayment,
+  createRoomBlock,
+  createTask,
+  deleteProperty,
+  deleteRoom,
+  deleteRoomBlock,
+  deleteRoomType,
+  updatePayment,
+  updateReservationStay,
+  updateSettings,
+  updateTaskStatus,
+  upsertGuest,
+  upsertProperty,
+  upsertRoom,
+  upsertRoomType,
+} from "../admin/admin-resources-service.js";
+import { parseManualReservationInput } from "../admin/create-manual-reservation.js";
+import { validateWorkspaceSettingsPatch } from "../settings/workspace-defaults.js";
 import { isCalendarDate, todayISO } from "../lib/dates.js";
 import { requireAdminAuth } from "../middleware/admin-auth.js";
-import { bookingId } from "../booking/records.js";
-import { paymentSummary } from "../admin/payment-summary.js";
+import { errorMessage } from "../http-error.js";
+import { asRecord } from "../lib/unknown.js";
+import { requireOrganizationMembership } from "../tenancy/membership.js";
+import { requireOrganization } from "../tenancy/organization.js";
+import { requireOrganizationRole } from "../tenancy/roles.js";
 import {
   validateGuestUpsert,
   validatePaymentCreate,
@@ -33,30 +35,6 @@ import {
   validateTaskCreate,
   validateTaskPatch,
 } from "../admin/resource-validation.js";
-import { asRecord } from "../lib/unknown.js";
-import { errorMessage } from "../http-error.js";
-import { persistReservationStayUpdate } from "../admin/reservation-stay-patch.js";
-import {
-  mergeWorkspaceSettings,
-  validateWorkspaceSettingsPatch,
-} from "../settings/workspace-defaults.js";
-import { requireOrganizationMembership } from "../tenancy/membership.js";
-import { requireOrganization } from "../tenancy/organization.js";
-import {
-  createRoomBlockInOrganization,
-  deleteRoomBlockInOrganization,
-  guestIsWritableInOrganization,
-  paymentBelongsToOrganization,
-  reservationBelongsToOrganization,
-  roomBelongsToOrganization,
-} from "../tenancy/resource-ownership.js";
-import { mergePaymentPatch } from "../tenancy/payment-patch.js";
-import { preservePropertyListingFields } from "../tenancy/listing-status.js";
-import { requireOrganizationRole } from "../tenancy/roles.js";
-import {
-  findRoomReadyBlocker,
-  transitionTaskStatus,
-} from "../housekeeping/turnover-service.js";
 
 export const adminResourcesRouter = Router();
 adminResourcesRouter.use(requireAdminAuth);
@@ -88,7 +66,7 @@ adminResourcesRouter.post(
         .status(400)
         .json(errorMessage("Use up to 200 characters for the reason."));
     }
-    const result = await createRoomBlockInOrganization({
+    const result = await createRoomBlock({
       roomId,
       organizationId: req.organization!.id,
       from,
@@ -118,7 +96,7 @@ adminResourcesRouter.delete(
   "/rooms/:id/blocks/:blockId",
   requireOrganizationRole("admin"),
   asyncRoute(async (req, res) => {
-    const deleted = await deleteRoomBlockInOrganization({
+    const deleted = await deleteRoomBlock({
       blockId: String(req.params.blockId),
       roomId: String(req.params.id),
       organizationId: req.organization!.id,
@@ -143,26 +121,18 @@ adminResourcesRouter.put(
     if (invalidGuest) {
       return res.status(400).json(errorMessage(invalidGuest));
     }
-    const organizationId = req.organization!.id;
-    const writable = await guestIsWritableInOrganization(id, organizationId);
-    if (!writable) {
-      return res
-        .status(404)
-        .json(errorMessage("Guest not found in this host workspace."));
-    }
-    const payload = { ...guest, id };
     try {
-      const saved = await upsertGuestRow({
+      const result = await upsertGuest({
         id,
-        organizationId,
-        payload,
+        organizationId: req.organization!.id,
+        guest,
       });
-      if (!saved) {
+      if (!result) {
         return res
           .status(404)
           .json(errorMessage("Guest not found in this host workspace."));
       }
-      return res.json({ guest: payload });
+      return res.json(result);
     } catch (err) {
       console.error("guest upsert failed", err);
       return res.status(500).json(errorMessage("Unable to save guest."));
@@ -184,24 +154,15 @@ adminResourcesRouter.put(
       return res.status(400).json(errorMessage(invalidProperty));
     }
     try {
-      const organizationId = req.organization!.id;
-      const existingPayload = await selectPropertyPayload({
+      const result = await upsertProperty({
         id,
-        organizationId,
+        organizationId: req.organization!.id,
+        property,
       });
-      const payload = preservePropertyListingFields(
-        { ...property, id },
-        existingPayload,
-      );
-      const saved = await upsertPropertyRow({
-        id,
-        organizationId,
-        payload,
-      });
-      if (!saved) {
+      if (!result) {
         return res.status(404).json(errorMessage("Property not found."));
       }
-      return res.json({ property: payload });
+      return res.json(result);
     } catch (err) {
       console.error("property upsert failed", err);
       return res.status(500).json(errorMessage("Unable to save property."));
@@ -214,7 +175,7 @@ adminResourcesRouter.delete(
   requireOrganizationRole("admin"),
   asyncRoute(async (req, res) => {
     const propertyId = String(req.params.id ?? "");
-    const result = await deletePropertyInOrganization({
+    const result = await deleteProperty({
       propertyId,
       organizationId: req.organization!.id,
     });
@@ -274,11 +235,10 @@ adminResourcesRouter.put(
         body.bedConfiguration ?? "Bed details on request",
       ),
     };
-    const organizationId = req.organization!.id;
-    const saved = await upsertRoomTypeRow({
+    const saved = await upsertRoomType({
       id,
       propertyId,
-      organizationId,
+      organizationId: req.organization!.id,
       payload,
     });
     if (!saved) {
@@ -293,7 +253,7 @@ adminResourcesRouter.delete(
   requireOrganizationRole("admin"),
   asyncRoute(async (req, res) => {
     const roomTypeId = String(req.params.id ?? "");
-    const result = await deleteRoomTypeInOrganization({
+    const result = await deleteRoomType({
       roomTypeId,
       organizationId: req.organization!.id,
     });
@@ -324,26 +284,17 @@ adminResourcesRouter.put(
     const propertyId = String(room.propertyId);
     const payload = { ...room, id };
     try {
-      const organizationId = req.organization!.id;
-      if (room.status === "ready") {
-        const blocker = await findRoomReadyBlocker(id, organizationId);
-        if (blocker) {
-          return res.status(409).json(errorMessage(blocker));
-        }
-      }
-      const saved = await upsertRoomRow({
+      const result = await upsertRoom({
         id,
         propertyId,
-        roomTypeId: room.roomTypeId,
-        organizationId,
+        room,
+        organizationId: req.organization!.id,
         payload,
       });
-      if (!saved) {
-        return res
-          .status(400)
-          .json(errorMessage("Choose a valid room type for this property."));
+      if (!result.ok) {
+        return res.status(result.status).json(errorMessage(result.message));
       }
-      return res.json({ room: payload });
+      return res.json({ room: result.room });
     } catch (err) {
       console.error("room upsert failed", err);
       return res.status(500).json(errorMessage("Unable to save room."));
@@ -356,7 +307,7 @@ adminResourcesRouter.delete(
   requireOrganizationRole("admin"),
   asyncRoute(async (req, res) => {
     const roomId = String(req.params.id ?? "");
-    const result = await deleteRoomInOrganization({
+    const result = await deleteRoom({
       roomId,
       organizationId: req.organization!.id,
     });
@@ -380,76 +331,24 @@ adminResourcesRouter.post(
       return res.status(400).json(errorMessage(validated.message));
     }
     const { reservationId, amount, method, status, paidAt } = validated.value;
-    const organizationId = req.organization!.id;
     try {
-      const inOrg = await reservationBelongsToOrganization(
-        reservationId,
-        organizationId,
-      );
-      if (!inOrg) {
-        return res
-          .status(404)
-          .json(errorMessage("Reservation not found in this host workspace."));
-      }
-      const found = await selectReservationPayloadInOrganization(
-        reservationId,
-        organizationId,
-      );
-      if (!found) {
-        return res
-          .status(404)
-          .json(errorMessage("Reservation not found in this host workspace."));
-      }
-      const paymentId = bookingId("pay");
-      const reference =
-        validated.value.reference ||
-        `DESK-${paymentId.slice(-6).toUpperCase()}`;
-      const payment = {
-        id: paymentId,
+      const result = await createPayment({
+        organizationId: req.organization!.id,
         reservationId,
         amount,
         method,
         status,
         paidAt,
-        reference,
-        refundedAmount: 0,
-      };
-      const total = Number(found.totalAmount ?? 0);
-      const existingPayments =
-        await selectPaymentsForReservation(reservationId);
-      const reservationPayments = [...existingPayments, payment];
-      const summary = paymentSummary(total, reservationPayments, status);
-      const reservation = {
-        ...asRecord(found),
-        paymentStatus: summary.paymentStatus,
-        balance: summary.balance,
-      };
-      const transaction =
-        status === "paid" || status === "partial"
-          ? {
-              id: bookingId("txn"),
-              attemptId: null,
-              reservationId,
-              kind: "charge",
-              state: "SUCCEEDED",
-              amount,
-              method,
-              reference,
-              createdAt: paidAt,
-              note: "Payment recorded from the admin desk.",
-            }
-          : null;
-
-      await persistPaymentUpdate({
-        paymentId,
-        reservationId,
-        payment,
-        reservation,
-        transaction,
-        organizationId,
+        reference: validated.value.reference,
       });
-
-      return res.status(201).json({ payment, reservation, transaction });
+      if (!result.ok) {
+        return res.status(result.status).json(errorMessage(result.message));
+      }
+      return res.status(201).json({
+        payment: result.payment,
+        reservation: result.reservation,
+        transaction: result.transaction,
+      });
     } catch (err) {
       console.error("payment create failed", err);
       return res.status(500).json(errorMessage("Unable to record payment."));
@@ -463,92 +362,20 @@ adminResourcesRouter.patch(
   asyncRoute(async (req, res) => {
     const id = String(req.params.id ?? "");
     const patch = asRecord(req.body);
-    const organizationId = req.organization!.id;
     try {
-      const owned = await paymentBelongsToOrganization(id, organizationId);
-      if (!owned) {
-        return res.status(404).json(errorMessage("Payment not found."));
-      }
-
-      const current = await selectPaymentPayloadInOrganization(
+      const result = await updatePayment({
         id,
-        organizationId,
-      );
-      if (!current) {
-        return res.status(404).json(errorMessage("Payment not found."));
-      }
-
-      const merged = mergePaymentPatch(asRecord(current), patch);
-      if (!merged.ok) {
-        return res.status(400).json(errorMessage(merged.message));
-      }
-      const payment = merged.payment;
-      const reservationId = payment.reservationId;
-      let reservation: Record<string, unknown> | null = null;
-      if (typeof reservationId === "string") {
-        const inOrg = await reservationBelongsToOrganization(
-          reservationId,
-          organizationId,
-        );
-        if (!inOrg) {
-          return res
-            .status(404)
-            .json(errorMessage("Payment reservation not found."));
-        }
-        const found = await selectReservationPayloadInOrganization(
-          reservationId,
-          organizationId,
-        );
-        if (found) {
-          const total = Number(found.totalAmount ?? 0);
-          const existingPayments =
-            await selectPaymentsForReservation(reservationId);
-          const reservationPayments = existingPayments.map((item) =>
-            item.id === id ? payment : item,
-          );
-          const summary = paymentSummary(
-            total,
-            reservationPayments,
-            String(payment.status ?? "pending"),
-          );
-          reservation = {
-            ...asRecord(found),
-            paymentStatus: summary.paymentStatus,
-            balance: summary.balance,
-          };
-        }
-      }
-
-      const previousRefund = Number(current.refundedAmount ?? 0);
-      const nextRefund = Number(payment.refundedAmount ?? 0);
-      const refundDelta = Math.max(0, nextRefund - previousRefund);
-      const transaction =
-        refundDelta > 0
-          ? {
-              id: bookingId("txn"),
-              attemptId: null,
-              reservationId:
-                typeof reservationId === "string" ? reservationId : null,
-              kind: "refund",
-              state: "SUCCEEDED",
-              amount: refundDelta,
-              method: String(payment.method ?? "Cash"),
-              reference: `RF-${String(payment.reference ?? id.slice(-6))}`,
-              createdAt: new Date().toISOString(),
-              note: "Refund recorded from the payments ledger.",
-            }
-          : null;
-
-      await persistPaymentUpdate({
-        paymentId: id,
-        reservationId,
-        payment,
-        reservation,
-        transaction,
-        organizationId,
+        patch,
+        organizationId: req.organization!.id,
       });
-
-      return res.json({ payment, reservation, transaction });
+      if (!result.ok) {
+        return res.status(result.status).json(errorMessage(result.message));
+      }
+      return res.json({
+        payment: result.payment,
+        reservation: result.reservation,
+        transaction: result.transaction,
+      });
     } catch (err) {
       console.error("payment update failed", err);
       return res.status(500).json(errorMessage("Unable to update payment."));
@@ -564,28 +391,19 @@ adminResourcesRouter.post(
     if (!validated.ok) {
       return res.status(400).json(errorMessage(validated.message));
     }
-    const organizationId = req.organization!.id;
     try {
-      const inOrg = await roomBelongsToOrganization(
-        validated.value.roomId,
-        organizationId,
-      );
-      if (!inOrg) {
-        return res
-          .status(404)
-          .json(errorMessage("Room not found in this host workspace."));
-      }
-      const task = {
-        id: bookingId("tsk"),
+      const result = await createTask({
+        organizationId: req.organization!.id,
+        roomId: validated.value.roomId,
         title: validated.value.title,
         type: validated.value.type,
-        status: "pending",
         assignee: validated.value.assignee,
-        roomId: validated.value.roomId,
         dueAt: validated.value.dueAt,
-      };
-      await upsertTaskRow({ id: task.id, payload: task });
-      return res.status(201).json({ task });
+      });
+      if (!result.ok) {
+        return res.status(result.status).json(errorMessage(result.message));
+      }
+      return res.status(201).json({ task: result.task });
     } catch (err) {
       console.error("task create failed", err);
       return res.status(500).json(errorMessage("Unable to create task."));
@@ -599,15 +417,14 @@ adminResourcesRouter.patch(
   asyncRoute(async (req, res) => {
     const id = String(req.params.id ?? "");
     const patch = asRecord(req.body);
-    const organizationId = req.organization!.id;
     const validatedTask = validateTaskPatch(patch);
     if (!validatedTask.ok) {
       return res.status(400).json(errorMessage(validatedTask.message));
     }
     try {
-      const result = await transitionTaskStatus({
+      const result = await updateTaskStatus({
+        organizationId: req.organization!.id,
         taskId: id,
-        organizationId,
         targetStatus: validatedTask.status,
         actor: {
           userId: req.adminUser!.userId,
@@ -638,14 +455,11 @@ adminResourcesRouter.patch(
       return res.status(400).json(errorMessage(invalid));
     }
     try {
-      const organizationId = req.organization!.id;
-      const currentSettings = await selectSettingsPayload(organizationId);
-      const mergedSettings = mergeWorkspaceSettings({
-        ...currentSettings,
-        ...patch,
+      const result = await updateSettings({
+        organizationId: req.organization!.id,
+        patch,
       });
-      await upsertSettingsRow({ organizationId, settings: mergedSettings });
-      return res.json({ settings: mergedSettings });
+      return res.json(result);
     } catch (err) {
       console.error("settings update failed", err);
       return res.status(500).json(errorMessage("Unable to save settings."));
@@ -662,7 +476,7 @@ adminResourcesRouter.post(
       return res.status(400).json(errorMessage(parsed.message));
     }
     try {
-      const result = await createManualReservationInOrganization({
+      const result = await createManualReservation({
         organizationId: req.organization!.id,
         booking: parsed.value,
       });
@@ -686,7 +500,7 @@ adminResourcesRouter.patch(
     const id = String(req.params.id ?? "");
     const patch = asRecord(req.body);
     try {
-      const result = await persistReservationStayUpdate({
+      const result = await updateReservationStay({
         reservationId: id,
         patch,
         organizationId: req.organization!.id,

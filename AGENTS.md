@@ -46,6 +46,7 @@ Rules:
 
 - Views never import the model layer directly: no `@/services/**` or `@/types/**` from `client/components/**` (except `components/providers/**`) or `client/app/**/*.tsx` (enforced by oxlint `no-restricted-imports` in `client/.oxlintrc.json`). Views call controllers (`@/controllers/*`, `@/hooks/*`, hooks/context from providers) and receive data via props/context.
 - **Repository layer owns data access.** On the server, `repositories/*` owns all SQL, `pool.query`, `client.query`, and `withTransaction`; routes and domain services never import `db*` or issue SQL (enforced by oxlint `no-restricted-imports` in `server/.oxlintrc.json`). On the client, only `services/repositories/*` calls `fetch`; controllers, hooks, providers, and views call through that layer (enforced by oxlint `no-restricted-globals` and `no-restricted-imports` in `client/.oxlintrc.json`). Policy helpers stay with their domain (e.g. role checks in `tenancy/organization-members.ts`, ownership in `tenancy/resource-ownership.ts`). Services return typed result unions; routes map them to status codes and messages.
+- **Enforced by oxlint:** views cannot import `@/services/**` or `@/types/**`; controllers/services cannot import `@/components/**`; server routes/middleware cannot import `repositories/*`; repositories cannot import domain modules (`booking/`, `tenancy/`, `guest/`, `public/`, `admin/`, `settings/`, `staff/`, `routes/`).
 - Cross-layer calls use the contract boundary (`contracts.ts` ↔ Express routes), never ad hoc fetches from views.
 
 ## Key Directories

@@ -25,17 +25,6 @@ export function isVisibleOnMarketplace(payload: ListingPayloadLike): boolean {
   return listingStatusFromPayload(payload) === "approved";
 }
 
-export function marketplaceListingSqlClause(alias = "o"): string {
-  const p = `${alias}.payload`;
-  return `(
-    ${p}->>'listingStatus' = 'approved'
-    OR (
-      ${p}->>'listingStatus' IS NULL
-      AND COALESCE(${p}->>'listed', 'true') <> 'false'
-    )
-  )`;
-}
-
 export function propertyListingStatusFromPayload(
   payload: ListingPayloadLike,
 ): PropertyListingStatus {
@@ -53,13 +42,6 @@ export function isPropertyVisibleOnMarketplace(
     propertyListingStatusFromPayload(payload) === "approved" &&
     payload.archived !== true
   );
-}
-
-export function propertyMarketplaceListingSqlClause(
-  propertyAlias = "p",
-): string {
-  const payload = `${propertyAlias}.payload`;
-  return `(${payload}->>'listingStatus' = 'approved' AND COALESCE((${payload}->>'archived')::boolean, false) = false)`;
 }
 
 const PROPERTY_LISTING_PAYLOAD_KEYS = [

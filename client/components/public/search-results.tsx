@@ -9,6 +9,7 @@ import { useAppData } from "@/components/providers/app-data-provider";
 import { BookingSearchForm } from "@/components/public/booking-search-form";
 import { usePublicHref } from "@/hooks/use-public-href";
 import { RoomTypeCard } from "@/components/public/room-type-card";
+import { RoomTypeSkeletonBody } from "@/components/public/room-type-skeleton-body";
 import { Badge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -25,14 +26,7 @@ import {
   searchAvailability,
   validateStayWindow,
 } from "@/controllers/stay-pricing";
-import {
-  BedDouble,
-  CalendarDays,
-  Expand,
-  Search,
-  SlidersHorizontal,
-  Users,
-} from "lucide-react";
+import { CalendarDays, Search, SlidersHorizontal, Users } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";
@@ -59,34 +53,7 @@ function SearchRoomTypeSkeleton() {
             <Skeleton>2 available</Skeleton>
           </Badge>
         </div>
-        <p className="mt-3 line-clamp-2 min-h-[3rem] text-xs leading-6 text-muted">
-          <Skeleton className="block">
-            Quiet corner suite with blackout curtains, work desk, and smart lock
-            entry.
-          </Skeleton>
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2 text-[11px] text-muted">
-          <span className="flex items-center gap-1.5 rounded-control bg-canvas px-2 py-1">
-            <Users className="size-3.5" aria-hidden />
-            <Skeleton>Sleeps 2</Skeleton>
-          </span>
-          <span className="flex items-center gap-1.5 rounded-control bg-canvas px-2 py-1">
-            <BedDouble className="size-3.5" aria-hidden />
-            <Skeleton>1 Queen Bed</Skeleton>
-          </span>
-          <span className="flex items-center gap-1.5 rounded-control bg-canvas px-2 py-1">
-            <Expand className="size-3.5" aria-hidden />
-            <Skeleton>28 m²</Skeleton>
-          </span>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          <Badge tone="neutral">
-            <Skeleton>Wi-Fi</Skeleton>
-          </Badge>
-          <Badge tone="neutral">
-            <Skeleton>Smart TV</Skeleton>
-          </Badge>
-        </div>
+        <RoomTypeSkeletonBody />
         <div className="mt-auto pt-5">
           <div className="flex flex-wrap items-end justify-between gap-3 border-t border-line pt-4">
             <div>

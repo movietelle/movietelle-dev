@@ -7,6 +7,7 @@ import { usePublicHref } from "@/hooks/use-public-href";
 import { BookingSearchForm } from "@/components/public/booking-search-form";
 import { PropertyBackdrop } from "@/components/public/property-visual";
 import { RoomTypeCard } from "@/components/public/room-type-card";
+import { RoomTypeSkeletonBody } from "@/components/public/room-type-skeleton-body";
 import { Badge } from "@/components/ui/badge";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { buttonStyles } from "@/components/ui/button";
@@ -19,7 +20,6 @@ import {
   BedDouble,
   CalendarDays,
   Check,
-  Expand,
   MapPin,
   Phone,
   Users,
@@ -130,34 +130,7 @@ function RoomTypeCardSkeleton() {
         <h3 className="text-base font-semibold tracking-[-0.01em] text-ink">
           <Skeleton>Deluxe Queen Suite</Skeleton>
         </h3>
-        <p className="mt-3 line-clamp-2 min-h-[3rem] text-xs leading-6 text-muted">
-          <Skeleton className="block">
-            Quiet corner suite with blackout curtains, work desk, and smart lock
-            entry.
-          </Skeleton>
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2 text-[11px] text-muted">
-          <span className="flex items-center gap-1.5 rounded-control bg-canvas px-2 py-1">
-            <Users className="size-3.5" aria-hidden />
-            <Skeleton>Sleeps 2</Skeleton>
-          </span>
-          <span className="flex items-center gap-1.5 rounded-control bg-canvas px-2 py-1">
-            <BedDouble className="size-3.5" aria-hidden />
-            <Skeleton>1 Queen Bed</Skeleton>
-          </span>
-          <span className="flex items-center gap-1.5 rounded-control bg-canvas px-2 py-1">
-            <Expand className="size-3.5" aria-hidden />
-            <Skeleton>28 m²</Skeleton>
-          </span>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          <Badge tone="neutral">
-            <Skeleton>Wi-Fi</Skeleton>
-          </Badge>
-          <Badge tone="neutral">
-            <Skeleton>Smart TV</Skeleton>
-          </Badge>
-        </div>
+        <RoomTypeSkeletonBody />
         <div className="mt-auto pt-5">
           <div className="flex flex-wrap items-end justify-between gap-3 border-t border-line pt-4">
             <div>

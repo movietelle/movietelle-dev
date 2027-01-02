@@ -11,8 +11,6 @@ export function TodayProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const refresh = () => setToday(todayISO());
     const timer = window.setTimeout(refresh, 0);
-    // Re-check each minute so a tab left open overnight rolls over to the new
-    // Manila date. setState skips the render while the date is unchanged.
     const interval = window.setInterval(refresh, 60_000);
     return () => {
       window.clearTimeout(timer);

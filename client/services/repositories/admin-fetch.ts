@@ -27,8 +27,6 @@ export async function getAdminBearerToken(): Promise<string | null> {
       const response = await fetch("/api/admin/access-token", {
         credentials: "include",
         cache: "no-store",
-        // A redirect here means "not signed in" (e.g. to the sign-in page); do not
-        // follow it, or the HTML page arrives as a 200 that is not JSON.
         redirect: "manual",
       });
       if (response.status === 503) {
@@ -80,9 +78,6 @@ export async function adminApiFetch(
   init?: RequestInit,
 ): Promise<Response> {
   const { response, hadToken } = await fetchWithAuth(input, init);
-  // A cached token can outlive its server-side validity. Drop it and retry
-  // once only if we actually sent a token; retrying unauthenticated calls
-  // just doubles 401 traffic.
   if (response.status === 401 && hadToken && !(input instanceof Request)) {
     clearAdminAccessTokenCache();
     const retry = await fetchWithAuth(input, init);

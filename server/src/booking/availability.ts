@@ -55,7 +55,6 @@ export function stayOverlaps(
   return aStart < bEnd && bStart < aEnd;
 }
 
-/** A date-based room block covers the whole calendar day in Manila time. */
 export function roomBlockWindow(block: RoomBlock): {
   checkIn: string;
   checkOut: string;
@@ -124,8 +123,6 @@ export function isPhysicalRoomAvailable(
   ignoreReservationId?: string,
 ): boolean {
   const room = data.rooms.find((item) => item.id === roomId);
-  // "cleaning" rooms are mid-turnover after checkout and stay unbookable until
-  // their housekeeping task is completed and the room returns to "ready".
   if (
     !room ||
     room.status === "blocked" ||

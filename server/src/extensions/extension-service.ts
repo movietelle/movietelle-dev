@@ -148,8 +148,6 @@ async function loadPricingBasis(ctx: ExtensionContext): Promise<PricingBasis> {
   const roomTypePayload = asRecord(
     await findRoomTypePayload(String(ctx.roomPayload.roomTypeId ?? "")),
   );
-  // Public checkout sells the room type rate; stay edits price from the same
-  // source instead of a physical-room override.
   const hourlyRate = Number(
     roomTypePayload.baseRate ?? ctx.roomPayload.ratePerNight ?? 0,
   );
@@ -181,10 +179,6 @@ function priceCheckout(basis: PricingBasis, checkIn: string, checkOut: string) {
   });
 }
 
-/**
- * Returns the bookable extension durations for the current stay with the
- * additional cost and live availability of each resulting check-out.
- */
 export async function buildExtensionQuote(
   ctx: ExtensionContext,
 ): Promise<ExtensionResult<ExtensionQuote>> {
@@ -239,12 +233,6 @@ export async function buildExtensionQuote(
   };
 }
 
-/**
- * Extends the check-out of a checked-in reservation by a whole number of
- * hours. Availability is checked against the same snapshot/locking logic as
- * booking, and the reservation row is updated with an optimistic check-out
- * predicate so concurrent extensions cannot silently overwrite each other.
- */
 export async function extendReservation(
   ctx: ExtensionContext,
   requestedHours: number,
@@ -280,8 +268,6 @@ export async function extendReservation(
   const basis = await loadPricingBasis(ctx);
   const nowIso = new Date().toISOString();
 
-  // Authoritative application-level availability check (same gate as booking
-  // and staff stay edits), ignoring this reservation's own dates.
   const availability = snapshotForAvailability(basis.snapshot);
   if (
     !isPhysicalRoomAvailable(
@@ -306,9 +292,6 @@ export async function extendReservation(
   const currentTotal = Number(currentPayload.totalAmount ?? 0);
   const additionalCost = Math.max(0, pricing.total - currentTotal);
 
-  // Extensions are paid in full upfront: the amount due is the new total
-  // minus everything already collected (which also clears any legacy
-  // balance), so a successful extension always leaves a zero balance.
   const reservationPayments = asArray<unknown>(basis.snapshot.payments)
     .map((existing) => asRecord(existing))
     .filter((existing) => existing.reservationId === ctx.reservationId);
@@ -362,8 +345,6 @@ export async function extendReservation(
     };
   }
 
-  // Extend smart-lock validity when a passcode was issued. The payload field
-  // is always extended; the provider call below is best-effort.
   let passcodeWindow: { startDateMs: number; endDateMs: number } | null = null;
   let accessPasscodeValidUntil: string | null = null;
   if (
@@ -498,8 +479,6 @@ export async function extendReservation(
           endDateMs: passcodeWindow.endDateMs,
         });
       } catch (error) {
-        // The extension is already committed; a lock-provider failure must not
-        // undo it. Staff can re-issue access from the reservation desk.
         console.error("ttlock passcode extension failed", error);
       }
     }

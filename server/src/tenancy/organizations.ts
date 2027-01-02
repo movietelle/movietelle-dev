@@ -85,7 +85,6 @@ export async function createOrganization(input: {
       creatorUserId: input.creatorUserId,
     });
   } catch (error) {
-    // Another request can take the slug between the check and the insert.
     if ((error as { code?: string }).code === "23505") {
       return { kind: "slug_taken" };
     }

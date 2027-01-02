@@ -2,13 +2,9 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export interface SkeletonProps {
-  /** When false, renders children as-is (or null if standalone). Defaults to true. */
   loading?: boolean;
-  /** Optional children to wrap for intrinsic, zero-CLS sizing. */
   children?: ReactNode;
-  /** Additional classes for the skeleton container or standalone box. */
   className?: string;
-  /** Wrapper element when wrapping children. Defaults to "span" for inline-safe wrapping. */
   as?: "span" | "div";
 }
 

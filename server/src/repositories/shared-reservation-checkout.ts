@@ -10,10 +10,6 @@ export async function completeReservationCheckout(input: {
   checkOut: string;
   reservation: Record<string, unknown>;
   roomPayload: Record<string, unknown>;
-  /**
-   * Turnover task inserted in the same transaction so a checkout can never
-   * commit without its housekeeping task (and vice versa).
-   */
   housekeepingTask?: Record<string, unknown>;
 }): Promise<void> {
   await withTransaction(async (client) => {

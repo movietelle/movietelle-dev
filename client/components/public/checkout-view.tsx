@@ -145,7 +145,6 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
     control: form.control,
     name: ["fullName", "email"],
   });
-  // Bookings are always paid in full upfront.
   const paymentOption: PaymentOption = "full";
   const fullNameValid =
     Boolean(watchedFullName?.trim()) &&
@@ -424,9 +423,7 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
     if (hold && holdState === "active") {
       try {
         await releaseBookingHold(hold.id);
-      } catch {
-        // Hold may have already expired server-side; still allow starting fresh.
-      }
+      } catch {}
     }
     if (activeAttempt) {
       setDismissedAttemptIds((prev) => {
@@ -466,10 +463,6 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
         return;
       }
       setCreatedAttemptId(result.attempt.id);
-      // Chain straight into payment: the hold created above exists only to
-      // lock the room while paying, so guests shouldn't have to stop at an
-      // intermediate screen. If payment fails, the hold screen (with retry
-      // and cancel) takes over below.
       try {
         const paid = await processBookingPayment(result.attempt.id, "success");
         if (paid.ok) {

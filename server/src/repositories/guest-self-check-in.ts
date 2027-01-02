@@ -11,15 +11,6 @@ export type ActivateGuestCheckInResult =
 
 const ROOM_NOT_READY_STATUSES = new Set(["blocked", "maintenance", "cleaning"]);
 
-/**
- * Activates a guest stay: releases access, marks the guest checked in, and
- * sets the room to occupied.
- *
- * The reservation row is locked for the whole operation. When the stay has no
- * passcode yet, `issuePasscode` runs while the lock is held, so concurrent
- * guest taps (or a guest tap racing a staff release) can never mint two
- * door codes. An existing `accessPasscodeId` is always reused.
- */
 export async function activateGuestCheckIn(input: {
   reservationId: string;
   activatedAt: string;

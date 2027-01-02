@@ -139,7 +139,6 @@ describe("TtlockClient", () => {
       nowMs: 1_700_000_010_000,
     });
 
-    // OAuth token should have been reused from cache
     assert.equal(calls.length, 3);
     assert.equal(calls[2].body.get("deleteType"), "2");
   });

@@ -29,10 +29,6 @@ export function getRealtimeServer(): RealtimeDirectServer<
   return realtime;
 }
 
-/**
- * A throwaway client for diagnostics. Closing it never affects the shared
- * server used by live admin queues.
- */
 export function createIsolatedRealtimeServer(): RealtimeDirectServer<
   RawSqlQuery<unknown>
 > {

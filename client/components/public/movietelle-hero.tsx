@@ -49,7 +49,6 @@ function toYmd(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-/** Local-midnight Date for a YYYY-MM-DD calendar date. */
 function parseYmd(iso: string): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
@@ -75,8 +74,6 @@ export function MovietelleHero() {
   const today = useToday();
   const [propertyId, setPropertyId] = useState("all");
   const [whereQuery, setWhereQuery] = useState("");
-  // Null until the user picks dates; the effective values default check-in
-  // to today 2:00 PM and the stay to the workspace minimum hours.
   const [checkin, setCheckin] = useState<Date | null>(null);
   const [checkout, setCheckout] = useState<Date | null>(null);
   const [startHour, setStartHour] = useState(14);

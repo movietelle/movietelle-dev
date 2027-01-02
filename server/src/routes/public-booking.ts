@@ -29,9 +29,6 @@ publicBookingRouter.get(
   requireOrganization({ required: false }),
   asyncRoute(async (req, res) => {
     try {
-      // No host slug header = platform-level page (landing, root search):
-      // aggregate every host's approved listings. An explicit slug scopes
-      // the catalog to that host's storefront; an unknown slug is a 404.
       if (req.organization) {
         const catalog = await buildPublicCatalog(req.organization.id);
         if (!catalog) {

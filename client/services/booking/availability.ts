@@ -119,8 +119,6 @@ export function isPhysicalRoomAvailable(
   ignoreHoldId?: string,
 ): boolean {
   const room = data.rooms.find((item) => item.id === roomId);
-  // "cleaning" rooms are mid-turnover and stay unbookable until housekeeping
-  // completes and returns the room to "ready".
   if (
     !room ||
     room.status === "blocked" ||
@@ -204,8 +202,6 @@ export function searchAvailability(
       const availableRooms = availableRoomsForType(data, roomType, query);
       const hours = hoursBetween(query.checkIn, query.checkOut);
       const subtotal = roomType.baseRate * hours;
-      // Display the same tax-inclusive total the server charges at checkout
-      // so the price never jumps between search and payment.
       const taxRatePercent = Number(data.settings.taxRatePercent ?? 0);
       const total = subtotal + Math.round(subtotal * (taxRatePercent / 100));
       return {

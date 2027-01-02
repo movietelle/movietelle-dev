@@ -13,8 +13,6 @@ export function useHoldCountdown(expiresAt: string | null | undefined): number {
     if (Number.isNaN(expiryMs)) {
       return;
     }
-    // Re-anchor when the hold begins/changes so the countdown starts at its
-    // full duration rather than page-mount time. Deferred setState per React rules.
     const reset = window.setTimeout(() => setNow(Date.now()), 0);
     if (Date.now() >= expiryMs) {
       return () => window.clearTimeout(reset);

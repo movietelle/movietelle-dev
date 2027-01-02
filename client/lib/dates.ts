@@ -2,7 +2,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
 
 export const DEFAULT_MINIMUM_BOOKING_HOURS = 4;
-export const MAX_BOOKING_HOURS = 720; // 30 days of hourly slots
+export const MAX_BOOKING_HOURS = 720;
 
 export function toISODate(date: Date): string {
   return date.toISOString().slice(0, 10);
@@ -15,7 +15,6 @@ const manilaDateParts = new Intl.DateTimeFormat("en-US", {
   day: "2-digit",
 });
 
-/** Today's calendar date (YYYY-MM-DD) in Manila, not UTC. */
 export function todayISO(now: Date = new Date()): string {
   const parts = manilaDateParts.formatToParts(now);
   const part = (type: Intl.DateTimeFormatPartTypes) =>
@@ -23,13 +22,11 @@ export function todayISO(now: Date = new Date()): string {
   return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
-/** Calendar date (Manila) for a timestamp, or "" when it cannot be parsed. */
 export function manilaDateOf(value: string): string {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "" : todayISO(date);
 }
 
-/** The calendar date portion of a date or Manila-local datetime string. */
 export function datePart(value: string): string {
   return value.slice(0, 10);
 }
@@ -50,7 +47,6 @@ export function daysFromToday(offset: number): string {
   return addDays(todayISO(), offset);
 }
 
-/** Turns a legacy date-only string into a Manila midnight local timestamp. */
 export function normalizeStayTimestamp(value: string): string {
   const trimmed = value.trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
@@ -73,7 +69,6 @@ export function isCalendarDate(value: unknown): value is string {
   );
 }
 
-/** Whole-hour local datetime (`YYYY-MM-DDTHH:00`) in Manila time. */
 export function isLocalDateTime(value: unknown): value is string {
   if (typeof value !== "string") return false;
   const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/.exec(value);
@@ -95,7 +90,6 @@ export function addHours(value: string, hours: number): string {
   if (Number.isNaN(instant)) {
     return value;
   }
-  // Adding the UTC offset back renders the Manila wall-clock time as UTC text.
   return new Date(instant + hours * HOUR_MS + 8 * HOUR_MS)
     .toISOString()
     .slice(0, 16);
@@ -146,7 +140,6 @@ export function formatMonthYear(isoDate: string): string {
   }).format(new Date(`${datePart(isoDate)}T12:00:00Z`));
 }
 
-/** 24-hour HH:MM in Manila. */
 export function formatTime24(value: string | Date): string {
   return new Intl.DateTimeFormat("en-GB", {
     hour: "2-digit",
@@ -164,7 +157,6 @@ export function formatTime(value: string): string {
   }).format(new Date(value));
 }
 
-/** Formats an HH:MM Manila-local clock time (e.g. `14:00` → `2:00 PM`). */
 export function formatTimeLabel(hhmm: string): string {
   const [hourText, minuteText] = hhmm.split(":");
   const hour = Number(hourText);
@@ -176,7 +168,6 @@ export function formatTimeLabel(hhmm: string): string {
   return `${displayHour}:${minuteText ?? "00"} ${period}`;
 }
 
-/** Short display of a stay's start and end times, e.g. `Aug 10 · 2:00 PM – 6:00 PM`. */
 export function formatStayWindow(checkIn: string, checkOut: string): string {
   const start = normalizeStayTimestamp(checkIn);
   const end = normalizeStayTimestamp(checkOut);
@@ -200,11 +191,6 @@ export function calendarDaysUntil(fromDate: string, toDate: string): number {
   return nightsBetween(fromDate, toDate);
 }
 
-/**
- * Hours from `now` until check-in. Manila is a fixed UTC+8 offset, so the
- * timestamp can be built without a timezone database. Returns null when the
- * date is not a calendar date or local datetime.
- */
 export function hoursUntilArrival(
   checkIn: string,
   checkInTime: string,

@@ -39,8 +39,6 @@ export function ReservationExtendDialog({
 
   const options = optionsQuery.data?.options ?? [];
   const selectable = options.filter((option) => option.available);
-  // The parent remounts this dialog each time it opens, so local state starts
-  // fresh; an explicit choice otherwise falls back to the first option.
   const effectiveSelectedHours = selectedHours ?? selectable[0]?.hours ?? null;
 
   const selected: ExtensionOption | undefined = options.find(

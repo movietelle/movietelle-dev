@@ -6,8 +6,6 @@ import type {
 } from "./types.js";
 import { asRecord } from "../lib/unknown.js";
 
-// Bookings are paid in full upfront. A legacy "deposit" value from an
-// older client is normalized to full payment rather than rejected.
 const PAYMENT_OPTIONS = new Set(["full", "deposit"]);
 const PAYMENT_METHODS = new Set<PaymentMethod>(["GCash", "QR Ph"]);
 
@@ -77,11 +75,6 @@ function parseGuest(value: unknown): BookingGuestInput | null {
   };
 }
 
-/**
- * Validates untrusted public booking input before it reaches pricing,
- * inventory, or persistence. Keeps the accepted shape identical to
- * BeginBookingInput so callers do not need to re-check field types.
- */
 export function parseBeginBookingInput(body: unknown): BeginBookingInputResult {
   const input = asRecord(body);
 

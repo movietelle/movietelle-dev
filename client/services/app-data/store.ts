@@ -370,8 +370,6 @@ export function applyAction(data: AppData, action: DataAction): AppData {
       const attempt = data.bookingAttempts.find(
         (item) => item.id === action.attemptId,
       );
-      // The API already confirmed payment and inventory; the local cache must
-      // not veto a confirmed booking because it is a moment out of date.
       if (
         !attempt ||
         attempt.reservationId ||

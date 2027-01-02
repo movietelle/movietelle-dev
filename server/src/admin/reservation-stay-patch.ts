@@ -73,10 +73,6 @@ const LOCKED_OPERATIONAL = new Set([
   "expired",
 ]);
 
-// Fields an admin may edit through PATCH /api/admin/reservations/:id.
-// Identity (id, propertyId, guestId), inventory keys, and guarded lifecycle
-// fields (bookingStatus, lifecycleStatus, accessReleasedAt) are never taken
-// directly from the request body.
 const PATCHABLE_FIELDS = new Set([
   "checkIn",
   "checkOut",
@@ -89,8 +85,6 @@ const PATCHABLE_FIELDS = new Set([
   "operationalStatus",
 ]);
 
-// Operational states an admin may set directly; everything else (arrival,
-// check-in, check-out) belongs to the guarded staff desk routes.
 const ADMIN_SETTABLE_OPERATIONAL = new Set(["cancelled", "expired"]);
 
 function sanitizePatch(
@@ -210,9 +204,6 @@ export async function mergeReservationStayPatch(
     (snapshot.settings as Record<string, unknown> | undefined)?.minimumHours ??
       DEFAULT_MINIMUM_BOOKING_HOURS,
   );
-  // Allow reassigning room or extending check-out on a late-arriving stay whose
-  // original check-in time is already in the past, while still blocking past
-  // check-outs and any new check-in moved into the past.
   const dates = validateStayWindow(
     checkIn,
     checkOut,
@@ -268,8 +259,6 @@ export async function mergeReservationStayPatch(
   }
 
   const roomPayload = roomRow.payload;
-  // The public checkout sells the room type, so stay edits must price from
-  // the same rate instead of the physical room's override.
   const roomTypePayload = asRecord(
     await findRoomTypePayload(String(roomPayload.roomTypeId ?? "")),
   );
@@ -291,9 +280,6 @@ export async function mergeReservationStayPatch(
     paymentOption,
   });
 
-  // What the guest has actually paid carries over to the new total, so a
-  // longer stay leaves a balance instead of staying "paid" for free. Stays
-  // with no payment records fall back to the old total minus the old balance.
   const reservationPayments = asArray<unknown>(snapshot.payments)
     .map((payment) => asRecord(payment))
     .filter((payment) => payment.reservationId === reservationId);

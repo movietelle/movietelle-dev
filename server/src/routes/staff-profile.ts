@@ -38,9 +38,6 @@ staffProfileRouter.put(
       typeof body.firstName === "string" ? body.firstName.trim() : "";
     const lastName =
       typeof body.lastName === "string" ? body.lastName.trim() : "";
-    // Never trust a client-supplied email: it is displayed and used for
-    // invite duplicate checks, so it only ever comes from the verified JWT.
-    // A missing claim must not block saving the name; keep any stored email.
     const email = admin.email?.trim() ?? "";
 
     if (!firstName || !lastName) {

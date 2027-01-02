@@ -9,7 +9,6 @@ let route: typeof import("../../app/api/auth/[...path]/route");
 before(async () => {
   process.env.NEON_AUTH_BASE_URL = AUTH_BASE_URL;
   process.env.NEON_AUTH_COOKIE_SECRET = "test-cookie-secret-0123456789abcdef";
-  // Without a shared secret the limiter uses its in-memory store.
   process.env.AUTH_RATE_LIMIT_SECRET = "";
   globalThis.fetch = async (input) => {
     upstream.push(input instanceof Request ? input.url : String(input));
@@ -44,7 +43,6 @@ function send(
     });
   }
   const request = new Request(`http://app.test/api/auth/${raw}`, init);
-  // Next.js hands catch-all segments to route handlers already decoded.
   const path = raw.split("/").map(decodeURIComponent);
   return route[method](request, { params: Promise.resolve({ path }) });
 }

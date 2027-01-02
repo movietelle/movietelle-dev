@@ -5,7 +5,6 @@ import { hostSlugFromPathname, publicSiteBase } from "@/lib/public-site-path";
 import { usePathname } from "next/navigation";
 import { useCallback, useMemo } from "react";
 
-/** Host-scoped links when rendered inside `HostSlugScope`; otherwise global paths. */
 export function usePublicHref() {
   const { publicBasePath } = useOrganizationScope();
   return useCallback(
@@ -17,7 +16,6 @@ export function usePublicHref() {
   );
 }
 
-/** For chrome outside `HostSlugScope` (e.g. public header). Call only under `<Suspense>`. */
 export function usePublicHrefFromPath() {
   const pathname = usePathname() ?? "";
   const base = publicSiteBase(pathname);
@@ -30,7 +28,6 @@ export function usePublicHrefFromPath() {
   );
 }
 
-/** For chrome outside `HostSlugScope`. Call only under `<Suspense>`. */
 export function useRouteHostSlug(): string | null {
   const { hostSlug } = useOrganizationScope();
   const pathname = usePathname() ?? "";

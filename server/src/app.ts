@@ -38,8 +38,6 @@ import { authConfig, runNeonSmokeTests } from "./neon-services.js";
 const app = express();
 app.disable("x-powered-by");
 
-// Per-IP limits use req.ip. Only trust X-Forwarded-For from known proxies, or
-// a visitor could send a new fake address with every request.
 app.set("trust proxy", envInt("TRUST_PROXY_HOPS", 0, 0));
 
 const securityHeaders: express.RequestHandler = (_req, res, next) => {
@@ -75,8 +73,6 @@ app.use(
   }),
 );
 
-// Prevent browsers or proxies from caching authenticated or tenant-scoped
-// responses across accounts or organizations.
 const noStoreAuthenticated: express.RequestHandler = (_req, res, next) => {
   res.setHeader("Cache-Control", "no-store");
   res.vary("Authorization");
@@ -110,8 +106,6 @@ app.use("/api/admin/organization", adminOrganizationMembersRouter);
 app.use("/api/admin/organizations", adminOrganizationsRouter);
 app.use("/api/admin/marketplace", adminMarketplaceListingsRouter);
 app.use("/api", snapshotRouter);
-// Mounted before the generic /api/admin routers below so each request runs
-// auth, organization, and membership middleware once instead of 2-3x.
 app.use("/api/admin/staff-profile", staffProfileRouter);
 app.use("/api/admin/lists", adminListsRouter);
 app.use("/api/admin/realtime", adminRealtimeRouter);

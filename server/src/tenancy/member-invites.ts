@@ -21,7 +21,6 @@ export async function applyPendingMemberInvites(
 
   let accepted = 0;
   for (const inviteId of inviteIds) {
-    // Each claim + membership insert is atomic in the repository transaction.
     if (
       await claimPendingInviteAndAddMember({
         inviteId,

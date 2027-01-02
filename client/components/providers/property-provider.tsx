@@ -42,8 +42,6 @@ const PropertyFilterContext = createContext<PropertyFilterContextValue | null>(
 export function PropertyProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "";
   const hostSlug = parseHostSlugFromPathname(pathname);
-  // Property ids belong to one host, so the selection is stored and reset per
-  // host workspace instead of leaking across them.
   const storageKey = `${STORAGE_KEY}:${hostSlug ?? "default"}`;
 
   const selectedPropertyId = useSyncExternalStore(

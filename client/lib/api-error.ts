@@ -23,8 +23,6 @@ function messageFromStatus(status: number, fallback: string): string {
   return fallback;
 }
 
-// Some providers prefix validation messages with a field path, e.g.
-// "[body.email] Invalid email address".
 const FIELD_PATH_PREFIX = /^\[[^\]]+\]\s*/;
 
 function cleanMessage(value: string): string {

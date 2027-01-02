@@ -58,9 +58,6 @@ export function ScheduleDrawerModal({
   onClose: () => void;
   location: HeroLocation;
 }) {
-  // Mandated multi-select split: coarse pointers (touch/mobile) toggle by
-  // tap only — drag-painting fights sheet scrolling there — while fine
-  // pointers (web/desktop) keep tap + drag-paint.
   const coarsePointer = useSyncExternalStore(
     (onStoreChange) => {
       const query = window.matchMedia("(pointer: coarse)");
@@ -159,7 +156,6 @@ export function ScheduleDrawerModal({
     nowHour,
   ]);
 
-  // pointercancel (scroll takeover) commits too, so drag state can't stick.
   useEffect(() => {
     if (!open) return;
     const commitDrag = () => {
@@ -461,7 +457,6 @@ export function ScheduleDrawerModal({
                             setDragEnd(hour);
                           }}
                           onClick={(event: MouseEvent<HTMLButtonElement>) => {
-                            // detail === 0 is keyboard activation.
                             if (
                               (coarsePointer || event.detail === 0) &&
                               !isUnavailable

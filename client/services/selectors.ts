@@ -184,7 +184,6 @@ export function accessEligibility(
   return { allowed: reasons.length === 0, reasons };
 }
 
-/** True when any part of the hourly stay falls on the given Manila date. */
 export function isOccupiedOn(reservation: Reservation, date: string): boolean {
   const lastOccupiedDate = datePart(addHours(reservation.checkOut, -1 / 60));
   return date >= datePart(reservation.checkIn) && date <= lastOccupiedDate;
@@ -275,7 +274,6 @@ export interface GuestDirectoryEntry {
   totalSpend: number;
   lastStay: string | null;
   idOnFile: boolean;
-  /** Set when the row comes from a paginated admin API list. */
   reservationCount?: number;
 }
 

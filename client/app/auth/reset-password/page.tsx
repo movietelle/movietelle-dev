@@ -15,7 +15,6 @@ const RESET_FAILED = "Unable to reset your password right now. Try again.";
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
-  // Neon Auth returns here with ?token=… or, for a bad link, ?error=….
   const token = searchParams.get("token");
   const [linkInvalid, setLinkInvalid] = useState(
     !token || searchParams.has("error"),

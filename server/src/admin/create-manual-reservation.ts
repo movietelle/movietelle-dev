@@ -59,7 +59,6 @@ export async function createManualReservationInOrganization(input: {
       });
 
       const totalAmount = pricing.total;
-      // Desk bookings are paid in full upfront or left unpaid (pending).
       const paidAmount = booking.paymentStatus === "paid" ? totalAmount : 0;
 
       const remainingBalance = Math.max(0, totalAmount - paidAmount);

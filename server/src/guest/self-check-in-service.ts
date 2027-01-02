@@ -56,11 +56,6 @@ function propertyReleaseConditions(row: CheckInRow): Record<string, unknown> {
     : {};
 }
 
-/**
- * Validates that a guest may activate access without staff help. Returns a
- * guest-facing failure (with the staff-assisted fallback spelled out) or null
- * when activation may proceed.
- */
 function activationBlocker(row: CheckInRow): ServiceResult<never> | null {
   const payload = row.reservation_payload;
   if (row.operational_status === "checked_out") {
@@ -144,8 +139,6 @@ async function issuePasscode(
   const ttlock = getTtlockClient();
   const lockId = parseTtlockLockId(room.ttlockLockId);
   if (!ttlock || lockId === null) {
-    // Manual-access property: releasing access is enough; instructions are
-    // shown to the guest from the property payload.
     return {};
   }
   let window;
@@ -188,12 +181,6 @@ async function issuePasscode(
   }
 }
 
-/**
- * Guest self-service activation: once registration and booking conditions are
- * satisfied, the guest's own tap releases access, generates the door code
- * (once), and marks the stay checked in. Re-tapping after activation returns
- * the same stay instead of minting a second code.
- */
 export async function activateGuestAccess(
   rawToken: string,
 ): Promise<ServiceResult<GuestActivationResult>> {

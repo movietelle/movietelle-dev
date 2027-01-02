@@ -1,11 +1,5 @@
 import { isRegistrationDocumentKeyForToken } from "../storage.js";
 
-/**
- * Server-side checks for the guest registration form. They mirror the
- * client's `registration-schema.ts` and add upper limits, so a request that
- * skips the browser cannot store values the staff desk can't render.
- */
-
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_OCCUPANTS = 20;
 
@@ -176,11 +170,6 @@ function parseAgreements(value: unknown): RegistrationInput["agreements"] {
   };
 }
 
-/**
- * Validates a registration body for the reservation `token`. Only the fields
- * listed in `RegistrationInput` are returned, so ids, statuses and review
- * notes sent by the browser are never stored.
- */
 export function parseRegistrationInput(
   body: unknown,
   token: string,

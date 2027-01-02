@@ -64,11 +64,9 @@ function getJwks() {
 export type VerifiedAdminUser = {
   userId: string;
   email: string | null;
-  /** Better Auth/Neon Auth user claim; only verified emails may accept invites. */
   emailVerified: boolean;
 };
 
-/** Verifies Bearer JWT when present; does not send error responses. */
 export async function tryVerifyAdminBearer(
   req: Request,
 ): Promise<VerifiedAdminUser | null> {

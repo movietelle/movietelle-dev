@@ -89,7 +89,6 @@ export default function NotFound() {
               <circle cx="180" cy="168" r="118" fill="#F5F5F4" />
               <ellipse cx="180" cy="272" rx="96" ry="12" fill="#E7E5E4" />
 
-              {/* Suitcase */}
               <rect
                 x="110"
                 y="112"
@@ -123,7 +122,6 @@ export default function NotFound() {
                 strokeWidth="4"
               />
 
-              {/* Luggage tag */}
               <rect
                 x="156"
                 y="156"
@@ -144,7 +142,6 @@ export default function NotFound() {
                 404
               </text>
 
-              {/* Floating room key */}
               <g transform="translate(242, 76) rotate(22)">
                 <circle
                   cx="18"
@@ -170,7 +167,6 @@ export default function NotFound() {
                 />
               </g>
 
-              {/* Small compass / map pin accent */}
               <g transform="translate(64, 92)">
                 <path
                   d="M22 4C13.163 4 6 11.163 6 20C6 31.2 22 44 22 44C22 44 38 31.2 38 20C38 11.163 30.837 4 22 4Z"

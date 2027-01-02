@@ -264,12 +264,9 @@ if (!databaseUrl) {
       };
       assert.equal(await countTurnoverTasks(), "1");
 
-      // A repeated checkout is rejected by the status guard and must not
-      // create a second task.
       assert.equal((await actOnReservation("checkout")).status, 409);
       assert.equal(await countTurnoverTasks(), "1");
 
-      // The room cannot be forced ready while its turnover task is open.
       const readyTooEarly = await httpJson(
         baseUrl,
         `/api/staff/rooms/${turnover.room}/readiness`,
@@ -282,7 +279,6 @@ if (!databaseUrl) {
       );
       assert.equal(readyTooEarly.status, 409);
 
-      // Staff claim the task (pending -> in_progress).
       const claim = await httpJson(baseUrl, `/api/admin/tasks/${taskId}`, {
         method: "PATCH",
         token: tokenStaff,
@@ -297,7 +293,6 @@ if (!databaseUrl) {
       assert.equal(claimBody.task.claimedBy, turnover.users.staff);
       assert.ok(claimBody.task.assignee.trim().length > 0);
 
-      // Completing the task returns the room to ready in the same action.
       const complete = await httpJson(baseUrl, `/api/admin/tasks/${taskId}`, {
         method: "PATCH",
         token: tokenStaff,
@@ -318,7 +313,6 @@ if (!databaseUrl) {
       );
       assert.equal(roomRow.rows[0].payload.status, "ready");
 
-      // Replaying completion is idempotent (safe retries).
       const completeAgain = await httpJson(
         baseUrl,
         `/api/admin/tasks/${taskId}`,
@@ -335,7 +329,6 @@ if (!databaseUrl) {
       };
       assert.equal(completeAgainBody.task.status, "done");
 
-      // Completed tasks cannot move backwards.
       const reopen = await httpJson(baseUrl, `/api/admin/tasks/${taskId}`, {
         method: "PATCH",
         token: tokenStaff,
@@ -351,7 +344,6 @@ if (!databaseUrl) {
       });
       assert.equal(requeue.status, 409);
 
-      // Once the task is complete, the readiness endpoint can set ready.
       const readyAfter = await httpJson(
         baseUrl,
         `/api/staff/rooms/${turnover.room}/readiness`,

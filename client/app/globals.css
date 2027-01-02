@@ -219,7 +219,6 @@
     background-color: rgba(215, 203, 198, 0.75);
   }
 
-  /* Sidebar scrollbar: thin and hidden until hover */
   .scrollbar-hover {
     scrollbar-width: thin;
     scrollbar-color: transparent transparent;
@@ -248,9 +247,6 @@
     background-color: rgba(215, 203, 198, 0.65);
   }
 
-  /* Custom vertical scrollbar for dark panels: slim rose thumb on a
-     transparent track, with a reserved gutter so content never shifts
-     when the thumb appears. Matches the drawer's rose accent. */
   .scrollbar-dark {
     scrollbar-gutter: stable;
   }
@@ -281,7 +277,6 @@
     background-color: rgb(210 160 159 / 0.75);
   }
 
-  /* Clean bars only — never the classic up/down/left/right arrow buttons. */
   .scrollbar-thin::-webkit-scrollbar-button,
   .scrollbar-hover::-webkit-scrollbar-button,
   .scrollbar-dark::-webkit-scrollbar-button {
@@ -290,7 +285,6 @@
     height: 0;
   }
 
-  /* No visible scrollbar track/thumb on mobile — touch scrolling only. */
   @media (max-width: 767px) {
     .scrollbar-thin,
     .scrollbar-hover,
@@ -322,7 +316,6 @@
   }
 }
 
-/* Root viewport scrollbar (light warm palette, no Chromium stacking) */
 @supports not selector(::-webkit-scrollbar) {
   html {
     scrollbar-width: thin;
@@ -360,7 +353,6 @@
   content: none !important;
 }
 
-/* Mobile menu layout below the 60px solid header. */
 @media (max-width: 900px) {
   .mt-full-menu .mt-fm-body {
     display: flex;
@@ -414,7 +406,6 @@
   }
 }
 
-/* Restore familiar pointer cursor on all enabled interactive controls (Tailwind v4 sets button to default) */
 @layer base {
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
@@ -424,7 +415,6 @@
   }
 }
 
-/* Zero-CLS intrinsic skeleton loaders (self-wrapping & bone-on-element) */
 @keyframes mt-skeleton-pulse {
   0%,
   100% {

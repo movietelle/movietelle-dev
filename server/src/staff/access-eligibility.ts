@@ -5,11 +5,6 @@ type ReleaseConditions = {
   hoursBeforeArrival?: number;
 };
 
-/**
- * Hours from `now` until check-in on the given date. Manila is a fixed UTC+8
- * offset, so the timestamp can be built without a timezone database. Returns
- * null when the date is not a calendar date.
- */
 export function hoursUntilArrival(
   checkIn: string,
   checkInTime: string,

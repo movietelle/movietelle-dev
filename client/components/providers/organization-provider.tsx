@@ -19,10 +19,6 @@ const OrganizationContext = createContext<OrganizationContextValue>({
   publicBasePath: "",
 });
 
-/**
- * Sets the active workspace for everything below it, and for API headers and
- * data loading through `setOrganizationSlugOverride`.
- */
 export function OrganizationScopeProvider({
   hostSlug = null,
   children,
@@ -49,7 +45,6 @@ export function OrganizationScopeProvider({
   );
 }
 
-/** Platform-level default: public pages have no active workspace. */
 export function OrganizationProvider({ children }: { children: ReactNode }) {
   return (
     <OrganizationContext.Provider

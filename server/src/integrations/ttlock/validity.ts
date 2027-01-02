@@ -6,12 +6,6 @@ export type PasscodeValidityWindow = {
   endDateMs: number;
 };
 
-/**
- * Converts a reservation's Manila-local booking hours (`checkIn` / `checkOut`)
- * into exact UTC epoch milliseconds for TTLock passcode validity.
- *
- * The passcode is strictly valid only within the booking window `[checkIn, checkOut]`.
- */
 export function computePasscodeValidityWindow(
   checkIn: unknown,
   checkOut: unknown,
@@ -30,10 +24,6 @@ export function computePasscodeValidityWindow(
   return { startDateMs, endDateMs };
 }
 
-/**
- * Generates a cryptographically random numeric passcode (default 6 digits)
- * suitable for TTLock keypad locks.
- */
 export function generateNumericPasscode(length = 6): string {
   const digits = Math.max(6, Math.min(9, Math.trunc(length)));
   let code = "";
@@ -43,9 +33,6 @@ export function generateNumericPasscode(length = 6): string {
   return code;
 }
 
-/**
- * Parses an optional TTLock lock ID stored on a room payload.
- */
 export function parseTtlockLockId(value: unknown): number | null {
   if (typeof value === "number" && Number.isInteger(value) && value > 0) {
     return value;

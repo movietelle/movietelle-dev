@@ -3,7 +3,6 @@ import { withTransaction } from "../db/with-transaction.js";
 import { bookingId } from "../booking/records.js";
 import { asDbTimestamp, localTimestampExpr } from "./stay-timestamps.js";
 
-/** Serialize sweeps across API instances (booking flows use row-level updates). */
 const HOLD_SWEEP_ADVISORY_LOCK_KEY = 714_932_111;
 
 const LOCAL_TIMESTAMP_SQL =
@@ -98,7 +97,6 @@ export async function roomPassesInventorySoftChecks(
     return false;
   }
   const status = String(room.payload.status ?? "ready");
-  // Mid-turnover rooms are unbookable until housekeeping completes them.
   if (
     status === "blocked" ||
     status === "maintenance" ||
@@ -120,11 +118,6 @@ export async function roomPassesInventorySoftChecks(
 
 export type HoldHolder = { emailHash: string | null; ipHash: string };
 
-/**
- * Counts a visitor's unexpired holds. Takes a transaction lock per email and
- * IP first (always in that order), so parallel requests can't all read the
- * same count and slip past the cap.
- */
 export async function countActiveHoldsForHolder(
   client: PoolClient,
   holder: HoldHolder,
@@ -260,11 +253,6 @@ export async function expireActiveHoldLock(
   );
 }
 
-/**
- * Keeps the reservation's inventory lock in step with its stay row. Returns
- * false when another active hold or reservation already occupies the dates;
- * the caller must roll the surrounding transaction back.
- */
 export async function syncReservationStayLock(
   client: PoolClient,
   input: {

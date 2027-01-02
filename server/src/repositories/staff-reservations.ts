@@ -51,9 +51,6 @@ export async function saveReservationAndRegistration(input: {
   expectedRegistrationStatus?: string;
 }): Promise<void> {
   await withTransaction(async (client) => {
-    // Optimistic guard: only apply the transition if the row is still in the
-    // state this request loaded. Concurrent desk actions otherwise overwrite
-    // each other.
     const updated = await client.query(
       `UPDATE reservations
        SET operational_status = $1, payload = $2::jsonb

@@ -1,15 +1,6 @@
 import type { PoolClient } from "pg";
 import { asDbTimestamp } from "./stay-timestamps.js";
 
-/**
- * Persists an extended check-out with an optimistic concurrency guard.
- *
- * The `check_out` predicate means two concurrent extensions loaded from the
- * same check-out cannot both overwrite the row: the first commits and the
- * second affects zero rows, so its transaction rolls back (including its lock
- * upsert). The `checked_in` predicate also prevents extending a reservation
- * that was checked out or cancelled between load and save.
- */
 export async function updateReservationCheckoutForExtension(
   client: PoolClient,
   input: {

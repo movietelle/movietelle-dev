@@ -5,7 +5,6 @@ import { envInt } from "../lib/env-int.js";
 
 const WINDOW_MS = 15 * 60_000;
 
-/** IPv6 visitors control a whole block, so addresses are grouped by /56. */
 export function clientIpKey(req: Request): string {
   return ipKeyGenerator(req.ip ?? "unknown", 56);
 }
@@ -18,7 +17,6 @@ const shared = {
   message: errorMessage("Too many requests. Try again in a few minutes."),
 } as const;
 
-/** Public catalog and marketplace browse/search requests. */
 export function publicBrowseRateLimit() {
   return rateLimit({
     ...shared,
@@ -26,12 +24,10 @@ export function publicBrowseRateLimit() {
   });
 }
 
-/** Every step of the public checkout. */
 export function bookingRateLimit() {
   return rateLimit({ ...shared, limit: 120 });
 }
 
-/** Starting a checkout holds a real room, so it gets a much lower limit. */
 export function bookingBeginRateLimit() {
   return rateLimit({
     ...shared,
@@ -42,15 +38,10 @@ export function bookingBeginRateLimit() {
   });
 }
 
-/** All guest check-in, check-out and booking lookup requests. */
 export function guestRateLimit() {
   return rateLimit({ ...shared, limit: 300 });
 }
 
-/**
- * Wrong check-in links and booking codes answer 404. Only those count here, so
- * guests sharing one hotel connection don't use up each other's allowance.
- */
 export function guestGuessRateLimit() {
   return rateLimit({
     ...shared,
@@ -60,7 +51,6 @@ export function guestGuessRateLimit() {
   });
 }
 
-/** Stricter limit for presigned ID document upload URL generation. */
 export function guestUploadRateLimit() {
   return rateLimit({
     ...shared,
@@ -71,7 +61,6 @@ export function guestUploadRateLimit() {
   });
 }
 
-/** HitPay payment request creation, lookup, and webhook endpoints. */
 export function hitpayRateLimit() {
   return rateLimit({
     ...shared,
@@ -79,7 +68,6 @@ export function hitpayRateLimit() {
   });
 }
 
-/** Authenticated admin, staff, and snapshot endpoints. */
 export function adminApiRateLimit() {
   return rateLimit({
     ...shared,
@@ -87,7 +75,6 @@ export function adminApiRateLimit() {
   });
 }
 
-/** Neon diagnostics endpoints. */
 export function neonDiagnosticsRateLimit() {
   return rateLimit({
     ...shared,
@@ -95,7 +82,6 @@ export function neonDiagnosticsRateLimit() {
   });
 }
 
-/** Per-user rate limit for organization creation. */
 export function adminOrgCreateRateLimit() {
   return rateLimit({
     windowMs: 60 * 60_000,

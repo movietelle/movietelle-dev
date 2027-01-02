@@ -111,7 +111,6 @@ export async function extendStaffReservation(
   }
   const name = await resolveStaffName(actor);
   const context = { ...toContext(row), organizationId };
-  // Staff extensions record the payment collected at the desk.
   const result = await extendReservation(
     context,
     hours,

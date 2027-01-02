@@ -1,11 +1,5 @@
-/**
- * Works out what a reservation still owes from what the guest has paid.
- * Shared by payment updates and stay edits, so both agree on the balance.
- */
-
 export type PaymentSummary = { balance: number; paymentStatus: string };
 
-/** Amount actually received across payments, minus anything refunded. */
 export function netPaid(payments: Array<Record<string, unknown>>): number {
   return payments.reduce((sum, payment) => {
     const status = String(payment.status ?? "");
@@ -18,7 +12,6 @@ export function netPaid(payments: Array<Record<string, unknown>>): number {
   }, 0);
 }
 
-/** Balance and payment status for a total, given the amount already paid. */
 export function summarizePaidAmount(
   total: number,
   paid: number,
@@ -36,7 +29,6 @@ export function summarizePaidAmount(
   return { balance, paymentStatus };
 }
 
-/** Balance and payment status for a total, from the reservation's payments. */
 export function paymentSummary(
   total: number,
   payments: Array<Record<string, unknown>>,

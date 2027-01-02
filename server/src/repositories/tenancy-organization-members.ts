@@ -80,10 +80,6 @@ export async function updateOrganizationMemberRole(
   );
 }
 
-/**
- * Atomically checks owner count under a row lock so concurrent owner demotions
- * cannot leave an organization with zero owners.
- */
 export async function updateOrganizationMemberRoleLocked(input: {
   targetUserId: string;
   organizationId: string;
@@ -133,10 +129,6 @@ export async function deleteOrganizationMember(
   );
 }
 
-/**
- * Atomically checks owner count under a row lock before removing a member so
- * concurrent owner removals cannot leave an organization with zero owners.
- */
 export async function deleteOrganizationMemberLocked(input: {
   targetUserId: string;
   organizationId: string;

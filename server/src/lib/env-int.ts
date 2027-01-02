@@ -1,4 +1,3 @@
-/** Reads a whole-number setting, using the fallback when unset or invalid. */
 export function envInt(name: string, fallback: number, minimum = 1): number {
   const raw = process.env[name]?.trim();
   if (!raw) {

@@ -44,7 +44,6 @@ function durationOptions(
     }));
 }
 
-/** Hourly check-in time and duration controls for a Manila-local stay. */
 export function StayTimeFields({
   idPrefix,
   checkIn,

@@ -58,10 +58,6 @@ export function isHitpayPaymentMethod(
   return typeof value === "string" && HITPAY_METHOD_SET.has(value);
 }
 
-/**
- * Maps Movietelle payment method labels to HitPay method codes.
- * Only GCash and QR Ph are supported for this HitPay integration.
- */
 export function mapPaymentMethodToHitpay(
   method: string,
 ): HitpayPaymentMethod | null {
@@ -71,9 +67,6 @@ export function mapPaymentMethodToHitpay(
   return null;
 }
 
-/**
- * Verifies the HitPay webhook HMAC-SHA256 signature against the raw request body.
- */
 export function verifyHitpayWebhookSignature(
   rawBody: string,
   signatureHeader: string | undefined,
@@ -134,9 +127,6 @@ export class HitpayClient {
     this.fetchImpl = fetchImpl;
   }
 
-  /**
-   * Creates a HitPay payment request restricted to GCash and/or QR Ph.
-   */
   async createPaymentRequest(input: {
     amount: number;
     currency?: string;
@@ -198,9 +188,6 @@ export class HitpayClient {
     return toPaymentRequest(data);
   }
 
-  /**
-   * Fetches the current status of a HitPay payment request.
-   */
   async getPaymentRequest(
     paymentRequestId: string,
   ): Promise<HitpayPaymentRequest> {

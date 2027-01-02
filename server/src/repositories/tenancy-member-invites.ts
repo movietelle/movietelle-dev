@@ -24,9 +24,6 @@ export async function claimPendingInviteAndAddMember(input: {
   userId: string;
   memberEmail: string;
 }): Promise<boolean> {
-  // Claim the invite and grant membership atomically: a concurrent request
-  // can only see the invite before it is deleted, and a crash can't leave a
-  // membership without consuming the invite (or vice versa).
   return withTransaction(async (client) => {
     const claimed = await client.query<{
       organization_id: string;

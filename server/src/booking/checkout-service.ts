@@ -85,11 +85,6 @@ async function loadAttemptForOrganization(
   return findAttemptPayloadForOrganization(attemptId, organizationId);
 }
 
-/**
- * Platform booking routes (`/book/:roomTypeId`) carry no host slug, so the
- * organization is derived from the record being booked/paid/released. When
- * a host storefront slug is sent it must match the derived organization.
- */
 export async function organizationIdForRoomType(
   roomTypeId: string,
 ): Promise<string | null> {
@@ -115,7 +110,6 @@ export async function organizationIdForHold(
   return findOrganizationIdForHold(holdId);
 }
 
-/** Returns the already-committed booking for an attempt, if there is one. */
 async function loadConfirmedAttemptResult(
   attempt: JsonRecord,
   organizationId: string,
@@ -148,10 +142,6 @@ async function loadConfirmedAttemptResult(
   return { ok: true, reservation, confirmationToken: token };
 }
 
-/**
- * Atomically claims an attempt. A stale PROCESSING claim (crashed request) is
- * reclaimable after PROCESSING_TIMEOUT_MS; a fresh one is not.
- */
 async function claimAttemptForProcessing(
   attemptId: string,
   processingToken: string,
@@ -225,8 +215,6 @@ export async function beginPublicBooking(
       : "percentage") as "fixed" | "percentage",
     depositValue: Number(settings.depositValue ?? 0),
   };
-  // Public bookings are always paid in full upfront, whatever the
-  // client requests.
   const pricing = calculateStayPricing({
     hourlyRate,
     checkIn: input.checkIn,
@@ -403,10 +391,6 @@ function chargeTransactionId(attemptId: string): string {
   return `txn_attempt_${attemptId}`;
 }
 
-/**
- * One durable charge record per attempt. It is written before the gateway
- * call, so a reclaimed stale attempt can never charge the guest twice.
- */
 async function loadChargeTransaction(
   attemptId: string,
 ): Promise<JsonRecord | null> {
@@ -543,8 +527,6 @@ export async function processPublicBookingPayment(
     };
   }
 
-  // Pin the active hold through the payment processing window so an in-flight
-  // gateway call cannot race with hold expiration after capturing funds.
   const extendedExpiresAt = new Date(
     Math.max(
       Date.parse(String(hold.expiresAt)),
@@ -809,8 +791,6 @@ export async function processPublicBookingPayment(
     };
   }
 
-  // Always create an isolated guest record for unauthenticated public checkouts
-  // so unverified email addresses can never read or overwrite another guest's profile.
   const guestInput = asRecord(attempt.guest);
   const guest = {
     id: bookingId("guest"),

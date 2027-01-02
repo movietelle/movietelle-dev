@@ -65,7 +65,6 @@ if (!databaseUrl) {
 
   describe("HTTP reservation extensions (integration)", () => {
     it("quotes, guest-extends, staff-extends, and rejects conflicting extensions", async () => {
-      // Book and fully pay the standard 4-hour stay (rate 1500/hr, tax 0).
       const begin = await httpJson(baseUrl, "/api/public/booking/begin", {
         method: "POST",
         organizationSlug: fixture.org.slug,
@@ -95,7 +94,6 @@ if (!databaseUrl) {
       );
       const token = tokenRow.rows[0]!.token;
 
-      // The guest is now in house.
       await pool.query(
         `UPDATE reservations
          SET operational_status = 'checked_in',
@@ -108,7 +106,6 @@ if (!databaseUrl) {
         [reservationId],
       );
 
-      // Quote: extending 4 hours doubles the 4h / 6000 stay to 8h / 12000.
       const quote = await httpJson(
         baseUrl,
         `/api/guest/check-in/${token}/extensions`,
@@ -128,7 +125,6 @@ if (!databaseUrl) {
       assert.equal(fourHour!.available, true);
       assert.equal(fourHour!.additionalCost, 6000);
 
-      // Guest confirms the extension and pays the additional cost upfront.
       const extended = await httpJson(
         baseUrl,
         `/api/guest/check-in/${token}/extend`,
@@ -156,7 +152,6 @@ if (!databaseUrl) {
       assert.equal(extendedBody.additionalCost, 6000);
       assert.equal(extendedBody.reservation.extensions.length, 1);
 
-      // The extension charge was recorded as its own paid payment.
       const extensionPayments = await pool.query<{
         amount: number;
         status: string;
@@ -166,11 +161,9 @@ if (!databaseUrl) {
          WHERE reservation_id = $1 AND (payload->>'amount')::int = 6000`,
         [reservationId],
       );
-      // Original stay payment plus the extension charge, both ₱6,000 paid.
       assert.equal(extensionPayments.rows.length, 2);
       assert.ok(extensionPayments.rows.every((row) => row.status === "paid"));
 
-      // The authoritative inventory lock moved with the check-out.
       const lock = await pool.query<{ check_out: string }>(
         `SELECT to_char(check_out AT TIME ZONE 'Asia/Manila', 'YYYY-MM-DD"T"HH24:MI') AS check_out
          FROM room_stay_locks
@@ -179,7 +172,6 @@ if (!databaseUrl) {
       );
       assert.equal(lock.rows[0]?.check_out, "2032-08-10T22:00");
 
-      // Staff can extend too (one more hour -> 23:00).
       const adminId = `${HTTP_TEST_PREFIX}book_extension_admin`;
       await pool.query(
         `INSERT INTO organization_members (user_id, organization_id, role)
@@ -214,7 +206,6 @@ if (!databaseUrl) {
       assert.equal(staffBody.reservation.balance, 0);
       assert.equal(staffBody.reservation.paymentStatus, "paid");
 
-      // A room block the next day makes a 24h extension conflict.
       await pool.query(
         `INSERT INTO room_blocks (id, room_id, starts_on, ends_on, reason)
          VALUES ($1, $2, '2032-08-11', '2032-08-12', 'extension conflict test')
@@ -235,7 +226,6 @@ if (!databaseUrl) {
       );
       assert.equal(unchanged.rows[0]?.co, "2032-08-10T23:00");
 
-      // Invalid durations are rejected before any inventory work.
       const zero = await httpJson(
         baseUrl,
         `/api/guest/check-in/${token}/extend`,
@@ -249,7 +239,6 @@ if (!databaseUrl) {
       );
       assert.equal(notNumber.status, 400);
 
-      // An unknown payment method is rejected before anything is charged.
       const badMethod = await httpJson(
         baseUrl,
         `/api/guest/check-in/${token}/extend`,

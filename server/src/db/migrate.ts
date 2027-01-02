@@ -155,9 +155,7 @@ async function applyMigrationFile(
   } catch (error) {
     try {
       await client.query("ROLLBACK");
-    } catch {
-      // Preserve original migration failure if rollback also fails on a closed socket.
-    }
+    } catch {}
     throw error;
   }
 }
@@ -216,9 +214,7 @@ export async function applyMigrationVersion(
         await client.query(
           `SELECT pg_advisory_unlock(${MIGRATION_ADVISORY_LOCK_KEY})`,
         );
-      } catch {
-        // ignore unlock errors when connect already closed
-      }
+      } catch {}
     }
     client.release();
     await pool.end();
@@ -272,9 +268,7 @@ export async function runMigrations(connectionString?: string): Promise<void> {
         await client.query(
           `SELECT pg_advisory_unlock(${MIGRATION_ADVISORY_LOCK_KEY})`,
         );
-      } catch {
-        // ignore unlock errors when connect already closed
-      }
+      } catch {}
     }
     client.release();
     await pool.end();

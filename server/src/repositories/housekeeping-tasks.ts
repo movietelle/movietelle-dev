@@ -10,10 +10,6 @@ type Queryable = {
   ) => Promise<{ rowCount: number | null; rows: unknown[] }>;
 };
 
-/**
- * Inserts the turnover task inside the checkout transaction. The deterministic
- * primary key and the partial unique index both make this idempotent.
- */
 export async function insertCheckoutHousekeepingTask(
   client: Queryable,
   task: JsonRecord,
@@ -26,7 +22,6 @@ export async function insertCheckoutHousekeepingTask(
   );
 }
 
-/** Returns an open (not completed) checkout turnover task for a room. */
 export async function findOpenCheckoutTaskForRoom(
   roomId: string,
   organizationId: string,
@@ -97,12 +92,6 @@ export type CompleteTaskResult =
       room: JsonRecord | null;
     };
 
-/**
- * Completes a task. For checkout turnover tasks the room is returned to
- * "ready" in the same transaction, but only when no other open turnover task
- * remains for the room and the room is still in "cleaning". A room parked in
- * maintenance/blocked/occupied by staff is never silently overwritten.
- */
 export async function completeTaskInOrganization(input: {
   taskId: string;
   organizationId: string;
@@ -177,9 +166,6 @@ export async function completeTaskInOrganization(input: {
             id: roomId,
           };
         } else {
-          // The room was moved out of "cleaning" by staff (e.g. maintenance).
-          // Return its current payload so the client stays in sync, but do
-          // not force it to ready.
           const currentRoom = await client.query<{ payload: JsonRecord }>(
             `SELECT payload FROM rooms WHERE id = $1`,
             [roomId],

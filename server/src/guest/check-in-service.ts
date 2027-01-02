@@ -63,13 +63,7 @@ export type CheckOutResult = {
   checkOut: GuestCheckOut;
   room?: Record<string, unknown>;
   task?: Record<string, unknown>;
-  /** True when this request replayed an already-completed checkout. */
   alreadyCheckedOut?: boolean;
-  /**
-   * Best-effort smart-lock revocation outcome. The checkout itself is already
-   * committed when this runs, so "failed" never rolls it back; the guest is
-   * told to retry or contact the front desk instead.
-   */
   accessRevocation?: "revoked" | "not_applicable" | "failed";
 };
 
@@ -227,14 +221,10 @@ export async function submitRegistration(
 
     const input = parsed.value;
     const submittedAt = new Date().toISOString();
-    // Never let the body choose the row id: it could collide with another
-    // reservation's registration.
     const registrationId =
       typeof row.registration_payload?.id === "string"
         ? row.registration_payload.id
         : `reg-${row.reservation_id}`;
-    // Built only from validated fields: the browser can't set the id,
-    // status or review note, or add fields staff pages don't expect.
     const confirmed: Record<string, unknown> = {
       id: registrationId,
       reservationId: row.reservation_id,
@@ -278,10 +268,6 @@ export async function submitRegistration(
       organizationId: row.organization_id,
     });
 
-    // When the host enables auto-release, an eligible registration activates
-    // access immediately so the guest lands on an unlocked stay. Any failure
-    // (identity review still required, smart-lock outage) leaves the normal
-    // submitted state untouched and the guest can retry from the access panel.
     try {
       const settings = mergeWorkspaceSettings(
         (await findSettingsPayload(row.organization_id)) ?? undefined,
@@ -403,12 +389,6 @@ export async function prepareIdUpload(
 
 type AccessRevocation = NonNullable<CheckOutResult["accessRevocation"]>;
 
-/**
- * Best-effort smart-lock revocation after a committed checkout. Never throws:
- * a provider outage must not turn a recorded departure into an error the
- * guest retries (which could double-book staff attention), so failures are
- * reported back as "failed" for guest-facing recovery instructions.
- */
 async function revokeGuestPasscode(row: CheckInRow): Promise<AccessRevocation> {
   const ttlock = getTtlockClient();
   const roomPayload = (row.room_payload ?? {}) as Record<string, unknown>;
@@ -434,11 +414,6 @@ async function revokeGuestPasscode(row: CheckInRow): Promise<AccessRevocation> {
   }
 }
 
-/**
- * Guest-safe reservation view: internal notes always stripped, and door-code
- * fields removed once the stay is finished so a completed stay never echoes
- * a usable credential back to the browser.
- */
 export function safeGuestReservation(
   payload: Record<string, unknown>,
 ): Record<string, unknown> {
@@ -451,7 +426,6 @@ export function safeGuestReservation(
   return safe;
 }
 
-/** Builds the idempotent replay response for an already-completed checkout. */
 async function replayCompletedGuestCheckout(
   row: CheckInRow,
 ): Promise<CheckOutResult> {
@@ -508,9 +482,6 @@ export async function completeGuestCheckout(
     }
     const row = rowResult.data;
 
-    // Idempotent replay: a repeated tap (or a retry after a lost response)
-    // returns the completed checkout instead of erroring or re-running the
-    // turnover workflow. The housekeeping task already exists exactly once.
     if (row.operational_status === "checked_out") {
       return { ok: true, data: await replayCompletedGuestCheckout(row) };
     }
@@ -578,8 +549,6 @@ export async function completeGuestCheckout(
         guestPayload.fullName.trim()
           ? guestPayload.fullName.trim()
           : "Guest";
-      // Check-out is already committed; a review failure must not turn a
-      // successful departure into an error response the guest will retry.
       try {
         await insertHostReview({
           organizationId: row.organization_id,
@@ -593,9 +562,6 @@ export async function completeGuestCheckout(
       }
     }
 
-    // The checkout (and its housekeeping task) is committed at this point.
-    // Revoking the door code is best-effort: a TTLock outage is reported to
-    // the guest with retry/front-desk guidance, never rolled back.
     const accessRevocation = await revokeGuestPasscode(row);
 
     return {
@@ -614,8 +580,6 @@ export async function completeGuestCheckout(
       error instanceof Error &&
       error.message === "RESERVATION_TRANSITION_CONFLICT"
     ) {
-      // A concurrent tap may have won the race and completed checkout first;
-      // treat that as the same successful outcome instead of an error.
       const fresh = await loadCheckInRow(normalizeToken(rawToken)).catch(
         () => null,
       );

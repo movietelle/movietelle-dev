@@ -65,7 +65,6 @@ export function canAssignRole(
   return actorRole === "owner" || actorRole === "admin";
 }
 
-/** Owners manage everyone; admins manage staff only. */
 export function canManageMember(
   actorRole: OrganizationMemberRole,
   targetRole: OrganizationMemberRole,

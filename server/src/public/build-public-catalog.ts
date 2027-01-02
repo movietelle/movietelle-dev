@@ -102,11 +102,6 @@ export async function buildPublicCatalog(
   return assembleCatalogFromRows(rows, rows.settingsRows[0]?.payload);
 }
 
-/**
- * Platform-level catalog for pages with no host in the route (landing,
- * root search/booking): every approved organization's approved listings loaded
- * in one SQL batch.
- */
 export async function buildMarketplaceCatalog(): Promise<AppData> {
   const rows = await loadMarketplaceCatalogRows(todayISO());
   return assembleCatalogFromRows(rows, undefined);

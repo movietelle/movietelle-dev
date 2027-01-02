@@ -5,9 +5,6 @@ import { getNeonAuth } from "@/lib/auth/server";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 
-// The session check must block this segment: rendering the staff workspace
-// before authorization would flash protected UI (and read cookies outside a
-// Suspense boundary under Cache Components).
 export const instant = false;
 
 export default async function AdminLayout({
@@ -15,8 +12,6 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Reading cookies requires a dynamic request. Without this, Next still
-  // attempts to prerender the segment and logs cookies() rejections.
   await connection();
 
   const auth = getNeonAuth();

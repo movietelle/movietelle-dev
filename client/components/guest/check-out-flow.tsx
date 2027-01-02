@@ -125,7 +125,6 @@ export function CheckOutFlow({ token }: { token: string }) {
     }
   }, [done, resetLink]);
 
-  // Token-scoped context only: don't gate on the public catalog fetch.
   if (contextQuery.isPending) {
     return (
       <div

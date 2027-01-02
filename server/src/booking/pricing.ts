@@ -38,8 +38,6 @@ export function calculateStayPricing({
   const subtotal = hourlyRate * hours;
   const taxAmount = Math.round(subtotal * (settings.taxRatePercent / 100));
   const total = subtotal + taxAmount;
-  // Bookings are paid in full upfront; there is no partial-payment option.
-  // `depositAmount` is kept at the total for snapshot compatibility.
   const depositAmount = total;
   const dueNow = total;
   const paymentOption: PaymentOption = "full";

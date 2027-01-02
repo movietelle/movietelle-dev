@@ -27,14 +27,7 @@ export function AccessStatus({
 }: {
   data: AppData;
   reservation: Reservation;
-  /** Booking token enabling guest self-activation; omit on staff surfaces. */
   token?: string;
-  /**
-   * Token-scoped property from the check-in context. The public catalog
-   * strips access instructions, so the catalog copy in `data` can never
-   * show released instructions; the context copy includes them only after
-   * staff release (enforced server-side).
-   */
   property?: Property;
 }) {
   const today = useToday();

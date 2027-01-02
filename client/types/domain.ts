@@ -52,7 +52,6 @@ export type BookingAttemptStatus =
 export interface PricingSnapshot {
   hourlyRate: number;
   hours: number;
-  /** Legacy nightly snapshot fields from day-based bookings. */
   nightlyRate?: number;
   nights?: number;
   subtotal: number;
@@ -414,7 +413,6 @@ export interface StaffTask {
   assignee: string;
   roomId: string;
   dueAt: string;
-  /** "checkout" tasks are auto-created by guest/staff check-out. */
   source?: "checkout" | string;
   reservationId?: string;
   checkoutId?: string;

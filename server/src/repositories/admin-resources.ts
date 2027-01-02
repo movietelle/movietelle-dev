@@ -124,8 +124,6 @@ export async function persistPaymentUpdate(input: {
       );
     }
     if (input.reservation && typeof input.reservation.id === "string") {
-      // Patch only paymentStatus and balance so concurrent staff check-in/out
-      // transitions on the reservation JSONB are never overwritten.
       await client.query(
         `UPDATE reservations r
          SET payload = r.payload || jsonb_build_object(

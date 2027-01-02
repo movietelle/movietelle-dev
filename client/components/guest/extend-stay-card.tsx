@@ -50,8 +50,6 @@ export function ExtendStayCard({
 
   const options = optionsQuery.data?.options ?? [];
   const selectable = options.filter((option) => option.available);
-  // Default to the first available duration without an effect: an explicit
-  // choice wins, otherwise the first selectable option is used.
   const effectiveSelectedHours = selectedHours ?? selectable[0]?.hours ?? null;
 
   if (!canExtend) {

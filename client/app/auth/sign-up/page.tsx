@@ -124,12 +124,7 @@ function StaffSignUpForm() {
             firstName: trimmedFirst,
             lastName: trimmedLast,
           });
-        } catch {
-          // The auth account was already created and cannot be rolled back from
-          // the client. The staff profile is optional (Settings can save it
-          // later), so a failed profile write must not look like a failed
-          // sign-up.
-        }
+        } catch {}
       }
       await createHostOrganization({
         slug: normalizedSlug,

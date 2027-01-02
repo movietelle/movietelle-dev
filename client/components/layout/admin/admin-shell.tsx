@@ -48,7 +48,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     queryFn: listHostMemberships,
     enabled: Boolean(userId),
   });
-  // Staff URLs carry no workspace, so it comes from the account's membership.
   const hostSlug = membershipsQuery.data?.[0]?.slug ?? null;
 
   useEffect(() => {

@@ -129,8 +129,6 @@ if (!databaseUrl) {
       );
       assert.equal(registration.status, 201);
 
-      // Default release conditions require staff identity review, so the
-      // guest is sent to the staff-assisted fallback instead of unlocking.
       const blocked = await httpJson(
         baseUrl,
         `/api/guest/check-in/${token}/activate`,
@@ -138,7 +136,6 @@ if (!databaseUrl) {
       );
       assert.equal(blocked.status, 409);
 
-      // Host opts this property out of identity review for self check-in.
       await pool.query(
         `UPDATE properties
          SET payload = payload || jsonb_build_object(
@@ -172,7 +169,6 @@ if (!databaseUrl) {
       );
       assert.equal(roomRow.rows[0]?.status, "occupied");
 
-      // A second tap returns the same check-in rather than re-activating.
       const again = await httpJson(
         baseUrl,
         `/api/guest/check-in/${token}/activate`,

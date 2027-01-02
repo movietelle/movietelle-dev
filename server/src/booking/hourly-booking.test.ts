@@ -120,7 +120,6 @@ test("pricing multiplies the hourly rate by booked hours", () => {
   assert.equal(pricing.subtotal, 2000);
   assert.equal(pricing.taxAmount, 240);
   assert.equal(pricing.total, 2240);
-  // Bookings are charged in full upfront; no balance remains.
   assert.equal(pricing.paymentOption, "full");
   assert.equal(pricing.dueNow, 2240);
   assert.equal(pricing.remainingBalance, 0);

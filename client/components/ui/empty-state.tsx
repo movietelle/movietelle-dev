@@ -38,10 +38,6 @@ export function EmptyState({
   );
 }
 
-/**
- * Empty state that distinguishes between an empty dataset and an active
- * search/filter returning zero matches, offering a reset action for the latter.
- */
 export function DataEmptyState({
   hasFilters,
   onResetFilters,
@@ -96,9 +92,6 @@ export function DataEmptyState({
   );
 }
 
-/**
- * Shared error state for paginated list/table views with a Retry action.
- */
 export function ListErrorState({
   title,
   error,

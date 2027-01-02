@@ -79,10 +79,6 @@ function asRoom(
   };
 }
 
-/**
- * Searches availability across all marketplace-approved hosts using a single
- * batched public catalog load (zero PII tables, zero per-host N+1 loops).
- */
 export async function searchMarketplaceStays(input: {
   checkIn: string;
   checkOut: string;

@@ -284,8 +284,6 @@ export async function releaseAccess(
     let passcodeFields: Record<string, unknown> = {};
     const ttlockClient = getTtlockClient();
     const lockId = parseTtlockLockId(row.room_payload?.ttlockLockId);
-    // Never mint a second door code: if guest self check-in (or an earlier
-    // release) already issued one, reuse it.
     const alreadyHasPasscode =
       row.reservation_payload.accessPasscodeId !== undefined &&
       row.reservation_payload.accessPasscodeId !== null;

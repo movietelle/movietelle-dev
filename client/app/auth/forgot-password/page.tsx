@@ -29,8 +29,6 @@ export default function ForgotPasswordPage() {
     try {
       const { error: requestError } = await authClient.requestPasswordReset({
         email: trimmedEmail,
-        // Absolute, because the emailed link opens on the Neon Auth domain
-        // first and must come back to this site.
         redirectTo: `${window.location.origin}/auth/reset-password`,
       });
       if (requestError) {
@@ -66,8 +64,6 @@ export default function ForgotPasswordPage() {
 
       {sentTo ? (
         <div className="mt-8 space-y-4">
-          {/* Same message whether or not the account exists, so this page
-              can't be used to find out who has one. */}
           <Alert tone="success" title="Check your email" role="alert">
             If an account exists for {sentTo}, a reset link is on its way. Check
             your spam folder if you don&apos;t see it.

@@ -129,11 +129,6 @@ export class TtlockClient {
     return this.cachedToken.accessToken;
   }
 
-  /**
-   * Adds a custom passcode directly to the smart lock via the TTLock WiFi/Smart Gateway.
-   * Uses `addType=2` (via gateway) so the passcode is valid only between `startDateMs`
-   * and `endDateMs`.
-   */
   async createCustomPasscode(input: {
     lockId: number;
     passcode: string;
@@ -193,10 +188,6 @@ export class TtlockClient {
     };
   }
 
-  /**
-   * Deletes an existing passcode from the smart lock via the TTLock WiFi/Smart Gateway.
-   * Uses `deleteType=2` (via gateway).
-   */
   async deletePasscode(input: {
     lockId: number;
     keyboardPwdId: number;
@@ -238,10 +229,6 @@ export class TtlockClient {
     }
   }
 
-  /**
-   * Extends (or otherwise changes) the valid period of an existing custom
-   * passcode while keeping the same passcode value and id.
-   */
   async changePasscodeValidity(input: {
     lockId: number;
     keyboardPwdId: number;

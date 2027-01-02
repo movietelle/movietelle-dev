@@ -112,7 +112,6 @@ export async function loadPublicCatalogRows(
        ORDER BY rb.starts_on`,
       [orgId, todayIso],
     ),
-    // Occupancy only: never publish guest, payment, or registration data.
     pool.query<Identified>(
       `SELECT r.id,
               r.property_id AS "propertyId",
@@ -131,7 +130,6 @@ export async function loadPublicCatalogRows(
          AND (r.check_out AT TIME ZONE 'Asia/Manila')::date >= $2::date`,
       [orgId, todayIso],
     ),
-    // Anonymize public hold IDs so third parties cannot release another guest's hold.
     pool.query<Identified>(
       `SELECT ('public-hold-' || substr(md5('public:' || bh.id), 1, 16)) AS id,
               bh.payload->>'propertyId' AS "propertyId",
@@ -168,10 +166,6 @@ export async function loadPublicCatalogRows(
   };
 }
 
-/**
- * Single batched query across all marketplace-approved organizations and
- * properties (no per-org N+1 loop, no PII, bounded to active/upcoming stays).
- */
 export async function loadMarketplaceCatalogRows(
   minDateIso: string,
 ): Promise<Omit<PublicCatalogRows, "organizationApproved" | "settingsRows">> {

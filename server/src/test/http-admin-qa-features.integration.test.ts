@@ -276,7 +276,6 @@ if (!databaseUrl) {
       });
       assert.equal(putRoom.status, 200);
 
-      // Cannot delete room type while room still references it.
       const rtBusy = await httpJson(baseUrl, `/api/admin/room-types/${rtId}`, {
         method: "DELETE",
         token: tokenAdminA,
@@ -284,7 +283,6 @@ if (!databaseUrl) {
       });
       assert.equal(rtBusy.status, 409);
 
-      // Delete room -> delete room type -> delete property.
       const delRoom = await httpJson(baseUrl, `/api/admin/rooms/${roomId}`, {
         method: "DELETE",
         token: tokenAdminA,

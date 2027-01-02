@@ -49,7 +49,6 @@ if (!databaseUrl) {
 
   type BookingFixture = Awaited<ReturnType<typeof seedBookingFixture>>;
 
-  // Every request here comes from one IP, so lift the per-IP request limit.
   process.env.BOOKING_BEGIN_LIMIT_PER_IP = "1000";
 
   let baseUrl = "";
@@ -154,8 +153,6 @@ if (!databaseUrl) {
         !roomTypesB.some((row) => asRecord(row).id === fixture.roomType),
       );
 
-      // Platform-level pages send no slug: the catalog aggregates every
-      // host's approved listings, and an unknown slug is a 404.
       const catalogAll = await httpJson(baseUrl, "/api/public/catalog");
       assert.equal(catalogAll.status, 200);
       const bodyAll = asRecord(catalogAll.body);
@@ -276,7 +273,6 @@ if (!databaseUrl) {
         reviewNote: "Set by the browser",
       };
 
-      // A name sent as a number must be rejected before anything is saved.
       const badName = await httpJson(
         baseUrl,
         `/api/guest/check-in/${portalToken}/registration`,
@@ -417,7 +413,6 @@ if (!databaseUrl) {
       const completedBody = asRecord(completed.body);
       assert.equal(completedBody.alreadyCheckedOut, false);
 
-      // Checkout hands the room to housekeeping exactly once.
       const roomAfter = await pool.query<{ status: string }>(
         `SELECT payload->>'status' AS status FROM rooms WHERE id = $1`,
         [fixture.room],
@@ -435,8 +430,6 @@ if (!databaseUrl) {
       };
       assert.equal(await countTasks(), "1");
 
-      // Repeating checkout is an idempotent replay, not a second action:
-      // still one housekeeping task, and no door code is echoed back.
       const replay = await httpJson(
         baseUrl,
         `/api/guest/check-in/${portalToken}/checkout`,
@@ -515,14 +508,12 @@ if (!databaseUrl) {
         );
 
       try {
-        // Different emails, one IP. Sent together to cover the race.
         await resetFixture();
         const sameIp = await beginAll(
           (index) => `hold-${index}@http-test.local`,
         );
         assert.deepEqual(sortedStatuses(sameIp), [201, 201, 429]);
 
-        // Releasing a hold frees a place.
         const held = sameIp.find((response) => response.status === 201);
         const holdId = String(asRecord(asRecord(held?.body).hold).id);
         const release = await httpJson(
@@ -542,7 +533,6 @@ if (!databaseUrl) {
         });
         assert.equal(again.status, 201);
 
-        // One email, with the IP cap out of the way.
         await resetFixture();
         process.env.BOOKING_MAX_HOLDS_PER_IP = "50";
         const sameEmail = await beginAll((index) =>
@@ -878,7 +868,6 @@ if (!databaseUrl) {
       );
       const token = await signTestAdminToken(adminId);
 
-      // Booked 2032-08-10 14:00 to 18:00 (4 hours); extend to 22:00 (8 hours).
       const extend = await httpJson(
         baseUrl,
         `/api/admin/reservations/${String(booked.id)}`,

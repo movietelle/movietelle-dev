@@ -34,8 +34,6 @@ export function useServerList<T>(input: {
     queryKey: [...input.queryKey, page, pageSize],
     queryFn: () => input.fetchPage(page, pageSize),
     enabled: input.enabled,
-    // Keep previous rows only when paging within the exact same tenant/filter
-    // resetKey so switching hosts never flashes another tenant's rows.
     placeholderData: (previous, previousQuery) => {
       if (!previous || !previousQuery) {
         return undefined;

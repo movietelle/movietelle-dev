@@ -1,15 +1,5 @@
-/**
- * Automated room turnover domain rules.
- *
- * A checkout creates exactly one housekeeping task (source = "checkout").
- * The room stays in "cleaning" and is not bookable until that task is
- * claimed and completed; completing the final open turnover task returns
- * the room to "ready".
- */
-
 export const CHECKOUT_TASK_SOURCE = "checkout";
 
-/** Placeholder assignee for turnover tasks waiting to be claimed. */
 export const UNASSIGNED_HOUSEKEEPER = "Unassigned";
 
 export type TurnoverTaskStatus = "pending" | "in_progress" | "done";
@@ -22,7 +12,6 @@ export interface CheckoutHousekeepingTaskInput {
   completedAt: string;
 }
 
-/** Deterministic id so a retried checkout can never insert a second task. */
 export function checkoutHousekeepingTaskId(reservationId: string): string {
   return `htask_${reservationId}`;
 }

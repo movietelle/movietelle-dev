@@ -40,10 +40,6 @@ async function resolveStaffName(actor: TaskActor): Promise<string> {
   return "Staff member";
 }
 
-/**
- * Enforces the task state machine (pending -> in_progress -> done) and couples
- * checkout housekeeping completion to room readiness.
- */
 export async function transitionTaskStatus(input: {
   taskId: string;
   organizationId: string;
@@ -70,8 +66,6 @@ export async function transitionTaskStatus(input: {
   }
 
   const rawStatus = String(current.status ?? "pending");
-  // Tolerate legacy/free-form statuses (e.g. an old "open" value) by treating
-  // them as queued so they can still be claimed and completed.
   const currentStatus = ALLOWED_STATUSES.has(rawStatus) ? rawStatus : "pending";
   if (input.targetStatus === currentStatus) {
     return { ok: true, task: current };
@@ -113,7 +107,6 @@ export async function transitionTaskStatus(input: {
     return { ok: true, task: claimed };
   }
 
-  // targetStatus === "done": completion is only valid from in_progress.
   if (currentStatus !== "in_progress") {
     return {
       ok: false,
@@ -145,11 +138,6 @@ export async function transitionTaskStatus(input: {
   return { ok: true, task: result.task, room: result.room };
 }
 
-/**
- * Guards manual room readiness changes. A room with an open checkout
- * housekeeping task cannot be forced to "ready"; staff must complete the
- * cleaning task first.
- */
 export async function findRoomReadyBlocker(
   roomId: string,
   organizationId: string,

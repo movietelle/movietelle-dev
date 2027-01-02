@@ -36,7 +36,6 @@ export function isRegistrationDocumentKey(key: string): boolean {
   );
 }
 
-/** A key is only valid for the reservation token it was issued under. */
 export function isRegistrationDocumentKeyForToken(
   key: string,
   token: string,

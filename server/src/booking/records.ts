@@ -20,7 +20,6 @@ export function bookingReference(reservations: ReservationRef[]): string {
   return `MTL-${Date.now().toString().slice(-5)}`;
 }
 
-/** Guest links are the only credential for a stay, so use 128 random bits. */
 export function guestPortalToken(): string {
   return `mv-${randomBytes(16).toString("hex")}`;
 }

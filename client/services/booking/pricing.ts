@@ -38,7 +38,6 @@ export function calculateStayPricing({
   const subtotal = hourlyRate * hours;
   const taxAmount = Math.round(subtotal * (settings.taxRatePercent / 100));
   const total = subtotal + taxAmount;
-  // Paid in full upfront; no partial-payment option.
   const depositAmount = total;
   const dueNow = total;
   return {
@@ -77,7 +76,6 @@ export function toPricingSnapshot(
   };
 }
 
-/** Reads hours/rate from hourly or legacy nightly pricing snapshots. */
 export function snapshotStayUnits(pricing: PricingSnapshot): {
   hours: number;
   hourlyRate: number;

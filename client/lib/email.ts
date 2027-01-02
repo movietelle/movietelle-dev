@@ -5,10 +5,6 @@ export function isValidEmail(value: string): boolean {
   return EMAIL_PATTERN.test(value.trim());
 }
 
-/**
- * Turns raw auth-provider text (for example "[body.email] Invalid email
- * address") into a message a person can act on.
- */
 export function friendlyAuthMessage(
   message: string | null | undefined,
   fallback: string,

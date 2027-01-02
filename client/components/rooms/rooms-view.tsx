@@ -717,8 +717,6 @@ export function RoomsView({
     resetKey: `${query}|${status}|${selectedPropertyId}`,
   });
 
-  // Hooks must run before the early return below, or React sees a different
-  // number of hooks once the data has loaded.
   const defaultPropertyId = useMemo(() => {
     if (
       initialPropertyId &&
@@ -1240,8 +1238,6 @@ export function RoomsViewFromLocation() {
   const router = useRouter();
   const deskHref = useHostDeskHref();
   const { setSelectedPropertyId } = usePropertyFilter();
-  // Capture deep-link params once so clearing the URL with router.replace()
-  // does not remount RoomsView and immediately close the modal.
   const paramPropertyId = searchParams.get("propertyId")?.trim() || undefined;
   const paramOpenCreate = searchParams.get("addRoom") === "1";
 

@@ -11,8 +11,6 @@ const buckets = new Map<string, Bucket>();
 function clientIpFromRequest(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
-    // Behind Render's single reverse proxy hop, the proxy appends the real
-    // client IP to the right of any client-supplied X-Forwarded-For values.
     const parts = forwarded
       .split(",")
       .map((part) => part.trim())

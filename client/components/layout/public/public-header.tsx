@@ -156,7 +156,6 @@ function PublicHeaderInner({
     mobileOpenRef.current = mobileOpen;
   }, [mobileOpen]);
 
-  // public.css keys the header tone off body[data-nav-tone].
   useEffect(() => {
     document.body.setAttribute("data-nav-tone", isHome ? "dark" : "light");
     return () => {
@@ -174,8 +173,6 @@ function PublicHeaderInner({
     return () => window.removeEventListener("scroll", updateScroll);
   }, []);
 
-  // The menu and its close button only exist up to 900px wide, so rotating a
-  // large phone or widening the window has to close it.
   useEffect(() => {
     const narrow = window.matchMedia("(max-width: 900px)");
     const closeWhenWide = () => {
@@ -219,8 +216,6 @@ function PublicHeaderInner({
   const closeMobile = useCallback(() => setMobileOpen(false), []);
   const toggleMobile = useCallback(() => setMobileOpen((prev) => !prev), []);
 
-  // Must stay below the scroll lock effect: its body class makes the menu
-  // visible, and hidden links can't take focus.
   useOverlayFocus(mobileOpen, closeMobile, menuRef);
 
   const handleHomeClick = useCallback(() => {

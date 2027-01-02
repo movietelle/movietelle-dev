@@ -2,7 +2,6 @@ export type ListingStatus = "pending" | "approved" | "rejected";
 
 export type PropertyListingStatus = ListingStatus | "draft";
 
-/** Minimal shape the listing-status readers need from a payload/object. */
 export interface ListingPayloadLike {
   readonly listingStatus?: unknown;
   readonly listed?: unknown;
@@ -37,7 +36,6 @@ export function marketplaceListingSqlClause(alias = "o"): string {
   )`;
 }
 
-/** Properties never inherit org legacy auto-approve; missing status is draft. */
 export function propertyListingStatusFromPayload(
   payload: ListingPayloadLike,
 ): PropertyListingStatus {

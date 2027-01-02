@@ -27,7 +27,6 @@ export function DetailRow({
   value: React.ReactNode;
   icon?: React.ReactNode;
   className?: string;
-  /** "stacked" puts the label above the value, with the icon leading. */
   variant?: "row" | "stacked";
 }) {
   if (variant === "stacked") {

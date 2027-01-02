@@ -4,7 +4,6 @@ import { useOrganizationScope } from "@/components/providers/organization-provid
 import { hostDeskHref } from "@/lib/host-desk-path";
 import { useCallback } from "react";
 
-/** Staff desk links that stay scoped to the active host workspace. */
 export function useHostDeskHref() {
   const { hostSlug } = useOrganizationScope();
   return useCallback(

@@ -66,7 +66,6 @@ const STRING_KEYS = [
   "cancellationPolicy",
 ] as const;
 
-/** Returns an error message, or null when the patch is valid. */
 export function validateWorkspaceSettingsPatch(
   patch: Record<string, unknown>,
 ): string | null {

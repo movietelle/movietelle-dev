@@ -266,7 +266,6 @@ export async function mergeReservationStayPatch(
     roomTypePayload.baseRate ?? roomPayload.hourlyRate ?? 0,
   );
   const settings = asRecord(snapshot.settings);
-  const paymentOption = "full" as const;
   const pricing = calculateStayPricing({
     hourlyRate,
     checkIn,
@@ -274,7 +273,6 @@ export async function mergeReservationStayPatch(
     settings: {
       taxRatePercent: Number(settings.taxRatePercent ?? 12),
     },
-    paymentOption,
   });
 
   const reservationPayments = asArray<unknown>(snapshot.payments)

@@ -68,14 +68,26 @@ describe("parseBeginBookingInput", () => {
   });
 
   it("rejects unknown payment options and methods", () => {
-    assert.equal(
-      parseBeginBookingInput({ ...validBody(), paymentOption: "later" }).ok,
-      false,
-    );
+    for (const paymentOption of ["later", "deposit"]) {
+      assert.equal(
+        parseBeginBookingInput({ ...validBody(), paymentOption }).ok,
+        false,
+      );
+    }
     assert.equal(
       parseBeginBookingInput({ ...validBody(), method: "Crypto" }).ok,
       false,
     );
+  });
+
+  it("defaults to the full upfront payment option when omitted", () => {
+    const body = validBody();
+    delete body.paymentOption;
+    const result = parseBeginBookingInput(body);
+    assert.equal(result.ok, true);
+    if (result.ok) {
+      assert.equal(result.value.paymentOption, "full");
+    }
   });
 
   it("caps additional guests and special requests", () => {

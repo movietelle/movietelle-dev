@@ -2,11 +2,8 @@ import type {
   BeginBookingInput,
   BookingGuestInput,
   PaymentMethod,
-  PaymentOption,
 } from "./types.js";
 import { asRecord } from "../lib/unknown.js";
-
-const PAYMENT_OPTIONS = new Set(["full", "deposit"]);
 const PAYMENT_METHODS = new Set<PaymentMethod>(["GCash", "QR Ph"]);
 
 const MAX_GUESTS = 20;
@@ -140,11 +137,7 @@ export function parseBeginBookingInput(body: unknown): BeginBookingInputResult {
     };
   }
 
-  const paymentOption = input.paymentOption;
-  if (
-    paymentOption !== undefined &&
-    !PAYMENT_OPTIONS.has(paymentOption as string)
-  ) {
+  if (input.paymentOption !== undefined && input.paymentOption !== "full") {
     return { ok: false, message: "Choose a valid payment option." };
   }
 
@@ -164,7 +157,7 @@ export function parseBeginBookingInput(body: unknown): BeginBookingInputResult {
       guest,
       additionalGuests,
       specialRequests,
-      paymentOption: "full" as PaymentOption,
+      paymentOption: "full",
       method: method as PaymentMethod,
     },
   };

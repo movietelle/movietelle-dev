@@ -216,7 +216,6 @@ export async function beginPublicBooking(
     checkIn: input.checkIn,
     checkOut: input.checkOut,
     settings: pricingSettings,
-    paymentOption: "full",
   });
 
   const availabilityData = {

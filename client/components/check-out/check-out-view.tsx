@@ -20,6 +20,7 @@ import { useToday } from "@/hooks/use-today";
 import { userFacingError } from "@/lib/api-error";
 import { datePart, formatDate, formatDateTime } from "@/lib/dates";
 import { formatCurrency, humanize } from "@/lib/format";
+import { paymentTextTone } from "@/lib/status-tones";
 import {
   enrichReservation,
   filterReservations,
@@ -34,20 +35,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
-
-function paymentTextTone(status: string): string {
-  switch (status) {
-    case "partial":
-    case "pending":
-      return "text-warning";
-    case "overdue":
-      return "text-danger";
-    case "refunded":
-      return "text-muted";
-    default:
-      return "text-ink";
-  }
-}
 
 export function CheckOutView() {
   const { data, ready, completeCheckout } = useAppData();

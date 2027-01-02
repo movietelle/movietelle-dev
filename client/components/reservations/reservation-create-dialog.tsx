@@ -169,7 +169,6 @@ export function ReservationCreateDialog({
       checkIn,
       checkOut,
       settings: data.settings,
-      paymentOption: "full",
     });
   }, [checkIn, checkOut, hourlyRate, data.settings]);
 

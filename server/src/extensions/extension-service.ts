@@ -138,7 +138,6 @@ type PricingBasis = {
   pricingSettings: {
     taxRatePercent: number;
   };
-  paymentOption: "full";
 };
 
 async function loadPricingBasis(ctx: ExtensionContext): Promise<PricingBasis> {
@@ -149,18 +148,16 @@ async function loadPricingBasis(ctx: ExtensionContext): Promise<PricingBasis> {
   const hourlyRate = Number(
     roomTypePayload.baseRate ?? ctx.roomPayload.hourlyRate ?? 0,
   );
-  const settings = asRecord(snapshot.settings);
-  const paymentOption = "full" as const;
+  const pricingSettings = asRecord(snapshot.settings);
   return {
     snapshot,
     hourlyRate,
     minimumHours: Number(
-      settings.minimumHours ?? DEFAULT_MINIMUM_BOOKING_HOURS,
+      pricingSettings.minimumHours ?? DEFAULT_MINIMUM_BOOKING_HOURS,
     ),
     pricingSettings: {
-      taxRatePercent: Number(settings.taxRatePercent ?? 12),
+      taxRatePercent: Number(pricingSettings.taxRatePercent ?? 12),
     },
-    paymentOption,
   };
 }
 
@@ -170,7 +167,6 @@ function priceCheckout(basis: PricingBasis, checkIn: string, checkOut: string) {
     checkIn,
     checkOut,
     settings: basis.pricingSettings,
-    paymentOption: basis.paymentOption,
   });
 }
 

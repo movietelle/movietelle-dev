@@ -182,14 +182,14 @@ consistent 4px spacing rhythm.
 - `/properties` and `/properties/[slug]` browse the default workspace
   collection, room types, amenities, house rules, and property contact details.
 - `/search` compares room types for the selected dates and party size, including
-  capacity, nightly rate, taxes, deposit, and availability.
-- `/book/[roomId]` collects guest details, payment option, and processes
-  payment method. It shows a persisted hold countdown and supports successful,
+  capacity, hourly rate, taxes, and availability.
+- `/book/[roomId]` collects guest details, requires full upfront payment, and
+  processes a payment method. It shows a persisted hold countdown and supports successful,
   failed, cancelled, and refreshed payment attempts without duplicate bookings.
 - `/booking/confirmation/[token]` shows the booking reference, assigned physical
   room, pricing/payment snapshots, remaining balance, cancellation policy, and
   the private guest portal link.
-- Deposit policy, hold duration, tax rate, and cancellation policy are editable
+- Hold duration, tax rate, and cancellation policy are editable
   in `/settings`; confirmed reservations keep the snapshot captured at booking
   time.
 

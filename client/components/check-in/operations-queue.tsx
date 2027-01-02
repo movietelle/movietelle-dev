@@ -12,6 +12,7 @@ import { Table, Tbody, Td, Th, Thead, Tr } from "@/components/ui/table";
 import { usePagination } from "@/hooks/use-pagination";
 import { formatShortDate } from "@/lib/dates";
 import { humanize } from "@/lib/format";
+import { registrationTextTone } from "@/lib/status-tones";
 import {
   enrichReservation,
   filterReservations,
@@ -42,20 +43,6 @@ const statusOptions = [
   { value: "expired", label: "Expired" },
   { value: "cancelled", label: "Cancelled" },
 ];
-
-function registrationTextTone(status: string): string {
-  switch (status) {
-    case "under_review":
-      return "text-warning";
-    case "submitted":
-      return "text-primary";
-    case "not_started":
-    case "in_progress":
-      return "text-muted";
-    default:
-      return "text-ink";
-  }
-}
 
 export function OperationsQueue() {
   const { data } = useAppData();

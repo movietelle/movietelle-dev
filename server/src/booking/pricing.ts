@@ -26,14 +26,12 @@ export function calculateStayPricing({
   checkIn: string;
   checkOut: string;
   settings: AppSettingsForPricing;
-  paymentOption?: PaymentOption;
 }): StayPricing {
   const hours = hoursBetween(checkIn, checkOut);
   const subtotal = hourlyRate * hours;
   const taxAmount = Math.round(subtotal * (settings.taxRatePercent / 100));
   const total = subtotal + taxAmount;
   const dueNow = total;
-  const paymentOption: PaymentOption = "full";
   return {
     hours,
     hourlyRate,
@@ -41,7 +39,7 @@ export function calculateStayPricing({
     taxRatePercent: settings.taxRatePercent,
     taxAmount,
     total,
-    paymentOption,
+    paymentOption: "full",
     dueNow,
   };
 }

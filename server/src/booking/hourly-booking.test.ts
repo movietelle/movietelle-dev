@@ -112,7 +112,6 @@ test("pricing multiplies the hourly rate by booked hours", () => {
     settings: {
       taxRatePercent: 12,
     },
-    paymentOption: "full",
   });
   assert.equal(pricing.hours, 4);
   assert.equal(pricing.subtotal, 2000);

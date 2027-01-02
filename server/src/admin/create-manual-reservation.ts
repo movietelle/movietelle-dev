@@ -55,7 +55,6 @@ export async function createManualReservationInOrganization(input: {
         checkIn: booking.checkIn,
         checkOut: booking.checkOut,
         settings,
-        paymentOption,
       });
 
       const totalAmount = pricing.total;

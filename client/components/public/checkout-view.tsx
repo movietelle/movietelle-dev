@@ -38,7 +38,7 @@ import {
   snapshotStayUnits,
   validateStayWindow,
 } from "@/controllers/stay-pricing";
-import type { PaymentMethod, PaymentOption } from "@/controllers/domain-types";
+import type { PaymentMethod } from "@/controllers/domain-types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CalendarDays,
@@ -145,7 +145,6 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
     control: form.control,
     name: ["fullName", "email"],
   });
-  const paymentOption: PaymentOption = "full";
   const fullNameValid =
     Boolean(watchedFullName?.trim()) &&
     isStrictPersonName(watchedFullName ?? "");
@@ -312,7 +311,6 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
     checkIn,
     checkOut,
     settings: data.settings,
-    paymentOption,
   });
   const displayedPricing = activeAttempt?.pricing ?? livePricing;
 

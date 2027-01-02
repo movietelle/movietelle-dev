@@ -15,7 +15,6 @@ test("client pricing matches the server hourly pricing contract", () => {
     checkIn: "2032-08-10T14:00",
     checkOut: "2032-08-10T18:00",
     settings,
-    paymentOption: "full",
   });
   assert.equal(pricing.hours, 4);
   assert.equal(pricing.subtotal, 2000);
@@ -40,7 +39,6 @@ test("client pricing rounds tax to whole pesos", () => {
     checkIn: "2032-08-10T14:00",
     checkOut: "2032-08-10T17:00",
     settings,
-    paymentOption: "full",
   });
   assert.equal(pricing.hours, 3);
   assert.equal(pricing.subtotal, 999);

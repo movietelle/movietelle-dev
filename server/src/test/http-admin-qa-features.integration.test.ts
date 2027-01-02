@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { config } from "dotenv";
 import { after, before, describe, it } from "node:test";
+import { asRecord } from "../lib/unknown.js";
 
 const serverRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
 config({ path: join(serverRoot, ".env.local") });
@@ -10,12 +11,6 @@ config({ path: join(serverRoot, ".env.local") });
 const databaseUrl = process.env.DATABASE_URL?.trim();
 const requireDatabaseTests =
   process.env.CI === "true" || process.env.MOVIETELLE_REQUIRE_DB_TESTS === "1";
-
-function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === "object" && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {};
-}
 
 if (!databaseUrl) {
   describe("HTTP admin QA features (integration)", () => {

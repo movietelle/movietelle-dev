@@ -24,6 +24,7 @@ import { useToday } from "@/hooks/use-today";
 import { userFacingError } from "@/lib/api-error";
 import { formatDate, formatDateTime, formatStayWindow } from "@/lib/dates";
 import { formatCurrency, humanize } from "@/lib/format";
+import { registrationTextTone, paymentTextTone } from "@/lib/status-tones";
 import {
   accessEligibility,
   enrichReservation,
@@ -61,34 +62,6 @@ function maskId(value: string): string {
     return "••••";
   }
   return `•••• ${value.slice(-4)}`;
-}
-
-function paymentTextTone(status: string): string {
-  switch (status) {
-    case "partial":
-    case "pending":
-      return "text-warning";
-    case "overdue":
-      return "text-danger";
-    case "refunded":
-      return "text-muted";
-    default:
-      return "text-ink";
-  }
-}
-
-function registrationTextTone(status: string): string {
-  switch (status) {
-    case "under_review":
-      return "text-warning";
-    case "submitted":
-      return "text-primary";
-    case "not_started":
-    case "in_progress":
-      return "text-muted";
-    default:
-      return "text-ink";
-  }
 }
 
 function canReassignStay(status: string): boolean {

@@ -942,7 +942,7 @@ export function MovietelleHero() {
             href="/auth/sign-up"
             className="underline-offset-4 transition-colors hover:text-white hover:underline"
           >
-            Host on MovieTelle ↗
+            Host on Movietelle ↗
           </Link>
         </div>
       </div>

@@ -7,7 +7,7 @@ import { useAppData } from "@/components/providers/app-data-provider";
 import { useOverlayFocus } from "@/components/ui/overlay-focus";
 import { usePublicHrefFromPath } from "@/hooks/use-public-href";
 import { cn } from "@/lib/cn";
-import { MovieTelleMark } from "./movie-telle-mark";
+import { MovietelleMark } from "./movie-telle-mark";
 import { MobileMenuCurtain } from "./mobile-menu-curtain";
 import { formatCurrency } from "@/lib/format";
 
@@ -239,12 +239,12 @@ function PublicHeaderInner({
                 href="/"
                 onClick={handleHomeClick}
                 className="brand-link"
-                aria-label="MovieTelle home"
+                aria-label="Movietelle home"
               >
                 <span className="brand-mark-box">
-                  <MovieTelleMark />
+                  <MovietelleMark />
                 </span>
-                <span className="brand-wordmark">MovieTelle</span>
+                <span className="brand-wordmark">Movietelle</span>
               </Link>
 
               <nav className="nav-links" aria-label="Public site">

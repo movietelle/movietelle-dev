@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MovieTelleMark } from "@/components/layout/public/movie-telle-mark";
+import { MovietelleMark } from "@/components/layout/public/movie-telle-mark";
 import { NotFoundBackButton } from "@/components/ui/not-found-back-button";
 
 const HELPFUL_LINKS = [
@@ -17,11 +17,11 @@ export default function NotFound() {
         <Link
           href="/"
           className="inline-flex items-center gap-2.5 text-neutral-900 hover:opacity-80 transition-opacity"
-          aria-label="MovieTelle home"
+          aria-label="Movietelle home"
         >
-          <MovieTelleMark className="h-8 w-auto" />
+          <MovietelleMark className="h-8 w-auto" />
           <span className="text-lg font-semibold tracking-tight">
-            MovieTelle
+            Movietelle
           </span>
         </Link>
       </header>

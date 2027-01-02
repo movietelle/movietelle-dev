@@ -1,11 +1,11 @@
-export function MovieTelleMark({ className }: { className?: string }) {
+export function MovietelleMark({ className }: { className?: string }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 324 706"
       className={className}
       role="img"
-      aria-label="MovieTelle S Mark"
+      aria-label="Movietelle S Mark"
     >
       <g fill="currentColor">
         <path

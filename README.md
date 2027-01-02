@@ -206,7 +206,7 @@ consistent 4px spacing rhythm.
 ## Multi-tenant host platform
 
 - Each host is an `organization` with a unique slug, resolved from the
-  `X-Organization-Slug` header. MovieTelle is a single hosted deployment —
+  `X-Organization-Slug` header. Movietelle is a single hosted deployment —
   tenants never deploy this project — so there is no tenant-slug env var.
   Requests without the header are platform-level: the public catalog aggregates
   all hosts, and booking/guest routes derive the organization from the record

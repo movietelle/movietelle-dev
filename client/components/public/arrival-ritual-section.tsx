@@ -254,7 +254,7 @@ export function ArrivalRitualSection() {
                                 color: "var(--mt-rose-ink)",
                               }}
                             >
-                              MovieTelle IT Park
+                              Movietelle IT Park
                             </div>
                             <div
                               style={{
@@ -348,7 +348,7 @@ export function ArrivalRitualSection() {
                                     color: "var(--mt-muted)",
                                   }}
                                 >
-                                  Synced with MovieTelle IT Park staff desk.
+                                  Synced with Movietelle IT Park staff desk.
                                   Housekeeping cleared Unit 4B.
                                 </p>
                               </>

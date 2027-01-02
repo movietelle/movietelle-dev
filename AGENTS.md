@@ -4,6 +4,18 @@
 
 Movietelle is a multi-tenant short-term rental operations platform: a marketplace and host storefronts, public booking, guest self check-in/check-out, and host/platform staff desks. The repo is an **npm workspaces** monorepo (`client` + `server`) with a **Next.js 16** frontend and an **Express + Postgres** API on **Neon** (Auth, object storage, Functions, etc.). The client talks to the API via `NEXT_PUBLIC_API_URL` (default `http://localhost:3001`).
 
+## Next.js agent rules
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `client/node_modules/next/dist/docs/` (or `client/AGENTS.md` for the generated block) before writing any Next.js code. Heed deprecation notices.
+
+This block mirrors the generated rules in `client/AGENTS.md`, which `next dev` writes and re-adds — verify at `client/node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
 ## Architecture & Data Flow
 
 ```text
@@ -107,6 +119,8 @@ curl http://localhost:3001/api/neon/smoke
 | `server/src/env.ts`                                 | `parseEnv(neon.ts)` typed credentials |
 | `server/src/middleware/admin-auth.ts`               | Bearer JWT verification               |
 | `server/src/tenancy/membership.ts`                  | Organization resolution + role checks |
+| `client/AGENTS.md`                                  | Generated Next.js agent rules         |
+| `server/AGENTS.md`                                  | Server-specific agent guidelines      |
 | `package.json` (root)                               | Workspace scripts                     |
 | `client/.env.example` / `server/.env.example`       | Env templates                         |
 

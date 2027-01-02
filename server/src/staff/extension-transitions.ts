@@ -1,4 +1,7 @@
-import { parseExtensionHours } from "../extensions/extension-options.js";
+import {
+  parseExtensionHours,
+  parseExtensionPaymentMethod,
+} from "../extensions/extension-options.js";
 import {
   buildExtensionQuote,
   extendReservation,
@@ -98,12 +101,26 @@ export async function extendStaffReservation(
       },
     };
   }
+  const paymentMethod = parseExtensionPaymentMethod(body);
+  if (paymentMethod === null) {
+    return {
+      ok: false,
+      status: 400,
+      error: { message: "Choose a valid payment method." },
+    };
+  }
   const name = await resolveStaffName(actor);
   const context = { ...toContext(row), organizationId };
-  const result = await extendReservation(context, hours, {
-    source: "staff",
-    name,
-  });
+  // Staff extensions record the payment collected at the desk.
+  const result = await extendReservation(
+    context,
+    hours,
+    {
+      source: "staff",
+      name,
+    },
+    { method: paymentMethod, outcome: "success" },
+  );
   if (!result.ok) {
     return {
       ok: false,

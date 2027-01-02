@@ -68,12 +68,8 @@ const manualBookingSchema = z
     address: z.string().trim().max(300).optional().default(""),
     city: z.string().trim().max(100).optional().default(""),
     country: z.string().trim().max(100).optional().default("Philippines"),
-    paymentStatus: z.enum(["pending", "partial", "paid"]),
+    paymentStatus: z.enum(["pending", "paid"]),
     paymentMethod: z.enum(["GCash", "QR Ph"]),
-    amountPaid: z
-      .number({ error: "Enter a valid amount." })
-      .min(0, "Cannot be negative.")
-      .optional(),
     specialRequests: z.string().trim().max(600).optional().default(""),
     notes: z.string().trim().max(600).optional().default(""),
   })
@@ -142,7 +138,6 @@ export function ReservationCreateDialog({
       country: "Philippines",
       paymentStatus: "pending",
       paymentMethod: "GCash",
-      amountPaid: undefined,
       specialRequests: "",
       notes: "",
     },
@@ -152,7 +147,6 @@ export function ReservationCreateDialog({
   const selectedRoomId = useWatch({ control, name: "roomId" });
   const checkIn = useWatch({ control, name: "checkIn" });
   const checkOut = useWatch({ control, name: "checkOut" });
-  const paymentStatus = useWatch({ control, name: "paymentStatus" });
 
   const propertyRooms = useMemo(
     () => data.rooms.filter((room) => room.propertyId === selectedPropertyId),
@@ -175,9 +169,9 @@ export function ReservationCreateDialog({
       checkIn,
       checkOut,
       settings: data.settings,
-      paymentOption: paymentStatus === "partial" ? "deposit" : "full",
+      paymentOption: "full",
     });
-  }, [checkIn, checkOut, nightlyRate, data.settings, paymentStatus]);
+  }, [checkIn, checkOut, nightlyRate, data.settings]);
 
   const onSubmit = handleSubmit(async (values) => {
     setSubmitError(null);
@@ -198,8 +192,6 @@ export function ReservationCreateDialog({
         },
         paymentStatus: values.paymentStatus,
         paymentMethod: values.paymentMethod,
-        amountPaid:
-          values.paymentStatus === "partial" ? values.amountPaid : undefined,
         specialRequests: values.specialRequests,
         notes: values.notes,
       });
@@ -507,7 +499,6 @@ export function ReservationCreateDialog({
             <Field label="Payment status" htmlFor="mb-pay-status" required>
               <Select id="mb-pay-status" {...register("paymentStatus")}>
                 <option value="pending">Unpaid (pay on arrival)</option>
-                <option value="partial">Partially paid</option>
                 <option value="paid">Paid in full</option>
               </Select>
             </Field>
@@ -520,38 +511,6 @@ export function ReservationCreateDialog({
                 ))}
               </Select>
             </Field>
-            {paymentStatus === "partial" ? (
-              <Field
-                label="Amount collected now"
-                htmlFor="mb-amount-paid"
-                hint={
-                  estimatedPricing
-                    ? `Defaults to ${formatCurrency(estimatedPricing.depositAmount)} if left blank`
-                    : "Enter amount collected"
-                }
-                error={errors.amountPaid?.message}
-                className="sm:col-span-2"
-              >
-                <div className="relative">
-                  <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs text-muted">
-                    ₱
-                  </span>
-                  <Input
-                    id="mb-amount-paid"
-                    type="number"
-                    min={1}
-                    className="pl-7 tabular-nums"
-                    invalid={Boolean(errors.amountPaid)}
-                    {...register("amountPaid", {
-                      setValueAs: (value: unknown) =>
-                        value === "" || value === null || value === undefined
-                          ? undefined
-                          : Number(value),
-                    })}
-                  />
-                </div>
-              </Field>
-            ) : null}
             <Field
               label="Special requests or desk notes"
               htmlFor="mb-notes"

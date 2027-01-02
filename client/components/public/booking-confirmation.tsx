@@ -186,10 +186,6 @@ function ConfirmationLoading() {
                   label="Paid now"
                   value={<Skeleton>₱6,720.00</Skeleton>}
                 />
-                <DetailRow
-                  label="Remaining balance"
-                  value={<Skeleton>₱0.00</Skeleton>}
-                />
               </DetailList>
             </CardBody>
           </Card>
@@ -550,27 +546,10 @@ function ConfirmationContent({ details }: { details: ConfirmationDetails }) {
                       0,
                   )}
                 />
-                <DetailRow
-                  label="Remaining balance"
-                  value={
-                    <span
-                      className={
-                        reservation.balance > 0
-                          ? "text-warning"
-                          : "text-success"
-                      }
-                    >
-                      {formatCurrency(reservation.balance)}
-                    </span>
-                  }
-                />
               </DetailList>
-              {reservation.balance > 0 ? (
-                <p className="mt-3 rounded-control bg-warning/8 px-3 py-2.5 text-[11px] leading-5 text-warning">
-                  The remaining balance is payable directly to the property
-                  using the method agreed at booking.
-                </p>
-              ) : null}
+              <p className="mt-3 text-[11px] leading-5 text-muted">
+                Paid in full upfront — no balance remains.
+              </p>
             </CardBody>
           </Card>
 
@@ -628,8 +607,8 @@ function ConfirmationContent({ details }: { details: ConfirmationDetails }) {
                 <PricingSummary pricing={pricing} />
               ) : (
                 <p className="text-xs text-muted">
-                  {formatCurrency(reservation.totalAmount)} total ·{" "}
-                  {formatCurrency(reservation.balance)} balance
+                  {formatCurrency(reservation.totalAmount)} total, paid in full
+                  upfront
                 </p>
               )}
             </CardBody>

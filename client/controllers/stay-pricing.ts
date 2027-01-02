@@ -11,8 +11,6 @@ export type {
 } from "@/services/booking/availability";
 export {
   calculateStayPricing,
-  configuredDepositAmount,
-  depositIsAvailable,
   snapshotStayUnits,
   toPricingSnapshot,
 } from "@/services/booking/pricing";

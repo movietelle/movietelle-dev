@@ -15,8 +15,12 @@ export function fetchGuestExtensionOptions(token: string) {
   return movietelleApi.getGuestExtensionOptions(token);
 }
 
-export function extendGuestStay(token: string, hours: number) {
-  return movietelleApi.extendGuestStay(token, hours);
+export function extendGuestStay(
+  token: string,
+  hours: number,
+  method: Parameters<typeof movietelleApi.extendGuestStay>[2],
+) {
+  return movietelleApi.extendGuestStay(token, hours, method);
 }
 
 export function activateGuestAccess(token: string) {

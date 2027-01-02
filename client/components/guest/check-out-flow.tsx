@@ -12,7 +12,6 @@ import { Select, Textarea } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { formatDateTime } from "@/lib/dates";
-import { formatCurrency } from "@/lib/format";
 import { userFacingError } from "@/lib/api-error";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -293,12 +292,9 @@ export function CheckOutFlow({ token }: { token: string }) {
                 Recorded {formatDateTime(displayedCheckedOutAt)}
               </p>
             ) : null}
-            {reservation.balance > 0 ? (
-              <p className="mt-2 text-xs font-medium text-warning">
-                Additional charges of {formatCurrency(reservation.balance)}{" "}
-                remain due — the property will settle these with you directly.
-              </p>
-            ) : null}
+            <p className="mt-2 text-xs text-muted">
+              Paid in full upfront — no balance remains.
+            </p>
             <div className="mt-6 flex flex-wrap justify-center gap-2">
               <Link
                 href="/check-in"
@@ -397,9 +393,7 @@ export function CheckOutFlow({ token }: { token: string }) {
                     Additional charges
                   </p>
                   <p className="mt-1 text-[13px] font-medium text-ink">
-                    {reservation.balance > 0
-                      ? `${formatCurrency(reservation.balance)} due at departure`
-                      : "None — nothing extra due"}
+                    None — paid in full upfront
                   </p>
                 </div>
               </div>

@@ -190,13 +190,13 @@ export const httpMovietelleApi: MovietelleApi = {
     return (await response.json()) as ExtensionQuote;
   },
 
-  async extendGuestStay(token, hours) {
+  async extendGuestStay(token, hours, method) {
     const response = await fetch(
       `${API_BASE}/api/guest/check-in/${encodeURIComponent(token)}/extend`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ hours }),
+        body: JSON.stringify({ hours, paymentMethod: method }),
       },
     );
     if (!response.ok) {

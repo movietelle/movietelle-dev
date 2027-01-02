@@ -2,7 +2,7 @@ import { isCalendarDate } from "../lib/dates.js";
 import { todayISO } from "../lib/dates.js";
 import { asRecord } from "../lib/unknown.js";
 
-const ALLOWED_PAYMENT_STATUSES = new Set(["pending", "partial", "paid"]);
+const ALLOWED_PAYMENT_STATUSES = new Set(["pending", "paid"]);
 const ALLOWED_PAYMENT_METHODS = new Set(["GCash", "QR Ph"]);
 
 export interface ManualReservationInput {
@@ -19,7 +19,7 @@ export interface ManualReservationInput {
     city: string;
     country: string;
   };
-  paymentStatus: "pending" | "partial" | "paid";
+  paymentStatus: "pending" | "paid";
   paymentMethod: "GCash" | "QR Ph";
   amountPaid?: number;
   specialRequests: string;
@@ -127,7 +127,7 @@ export function parseManualReservationInput(
   if (!ALLOWED_PAYMENT_STATUSES.has(paymentStatus)) {
     return {
       ok: false,
-      message: "Payment status must be pending, partial, or paid.",
+      message: "Payment status must be pending or paid.",
     };
   }
 

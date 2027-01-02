@@ -1,4 +1,8 @@
 import { MAX_BOOKING_HOURS } from "../lib/dates.js";
+import type {
+  PaymentMethod,
+  SimulatedPaymentOutcome,
+} from "../booking/types.js";
 
 /**
  * Extension increments offered to guests and staff. Pricing is hourly, so
@@ -54,4 +58,27 @@ export function parseExtensionHours(body: unknown): number | null {
     return null;
   }
   return parsed;
+}
+
+/** Parses the payment method for an extension charge. Missing defaults to
+ * GCash (staff desk extensions); unknown values are rejected. */
+export function parseExtensionPaymentMethod(
+  body: unknown,
+): PaymentMethod | null {
+  const record = (body ?? {}) as Record<string, unknown>;
+  const raw = record.paymentMethod ?? record.method;
+  if (raw === undefined || raw === null || raw === "") {
+    return "GCash";
+  }
+  return raw === "GCash" || raw === "QR Ph" ? raw : null;
+}
+
+/** Parses a simulated payment outcome; defaults to success. */
+export function parseExtensionPaymentOutcome(
+  body: unknown,
+): SimulatedPaymentOutcome {
+  const record = (body ?? {}) as Record<string, unknown>;
+  return record.outcome === "failure" || record.outcome === "cancelled"
+    ? record.outcome
+    : "success";
 }

@@ -6,7 +6,9 @@ import type {
 } from "./types.js";
 import { asRecord } from "../lib/unknown.js";
 
-const PAYMENT_OPTIONS = new Set<PaymentOption>(["full", "deposit"]);
+// Bookings are paid in full upfront. A legacy "deposit" value from an
+// older client is normalized to full payment rather than rejected.
+const PAYMENT_OPTIONS = new Set(["full", "deposit"]);
 const PAYMENT_METHODS = new Set<PaymentMethod>(["GCash", "QR Ph"]);
 
 const MAX_GUESTS = 20;
@@ -146,7 +148,10 @@ export function parseBeginBookingInput(body: unknown): BeginBookingInputResult {
   }
 
   const paymentOption = input.paymentOption;
-  if (!PAYMENT_OPTIONS.has(paymentOption as PaymentOption)) {
+  if (
+    paymentOption !== undefined &&
+    !PAYMENT_OPTIONS.has(paymentOption as string)
+  ) {
     return { ok: false, message: "Choose a valid payment option." };
   }
 
@@ -166,7 +171,7 @@ export function parseBeginBookingInput(body: unknown): BeginBookingInputResult {
       guest,
       additionalGuests,
       specialRequests,
-      paymentOption: paymentOption as PaymentOption,
+      paymentOption: "full" as PaymentOption,
       method: method as PaymentMethod,
     },
   };

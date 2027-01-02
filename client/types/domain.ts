@@ -38,7 +38,7 @@ export type PaymentState =
   | "PARTIALLY_REFUNDED"
   | "REFUNDED";
 
-export type PaymentOption = "full" | "deposit";
+export type PaymentOption = "full";
 
 export type PaymentMethod = "GCash" | "QR Ph";
 
@@ -364,6 +364,7 @@ export interface ExtensionResult {
   additionalCost: number;
   newTotal: number;
   balance: number;
+  chargedAmount: number;
 }
 
 export interface Payment {

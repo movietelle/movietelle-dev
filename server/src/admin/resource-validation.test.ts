@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { depositIsAvailable } from "../booking/pricing.js";
 import { validateWorkspaceSettingsPatch } from "../settings/workspace-defaults.js";
 import { mergePaymentPatch } from "../tenancy/payment-patch.js";
 import {
@@ -136,34 +135,7 @@ describe("mergePaymentPatch", () => {
   });
 });
 
-describe("depositIsAvailable and workspace settings validation", () => {
-  it("disables deposit when depositValue is 0 or >= total", () => {
-    assert.equal(
-      depositIsAvailable(5000, {
-        taxRatePercent: 12,
-        depositPolicy: "percentage",
-        depositValue: 0,
-      }),
-      false,
-    );
-    assert.equal(
-      depositIsAvailable(5000, {
-        taxRatePercent: 12,
-        depositPolicy: "fixed",
-        depositValue: 5000,
-      }),
-      false,
-    );
-    assert.equal(
-      depositIsAvailable(5000, {
-        taxRatePercent: 12,
-        depositPolicy: "percentage",
-        depositValue: 30,
-      }),
-      true,
-    );
-  });
-
+describe("workspace settings validation", () => {
   it("rejects percentage depositValue above 100", () => {
     assert.notEqual(
       validateWorkspaceSettingsPatch({

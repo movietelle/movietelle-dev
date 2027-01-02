@@ -5,6 +5,7 @@ import type {
   ExtensionQuote,
   ExtensionResult,
   Guest,
+  PaymentMethod,
   Property,
   Registration,
   Reservation,
@@ -44,7 +45,11 @@ export interface MovietelleApi {
     hostReview?: { rating: number; comment?: string };
   }): Promise<GuestCheckoutResult>;
   getGuestExtensionOptions(token: string): Promise<ExtensionQuote>;
-  extendGuestStay(token: string, hours: number): Promise<ExtensionResult>;
+  extendGuestStay(
+    token: string,
+    hours: number,
+    method: PaymentMethod,
+  ): Promise<ExtensionResult>;
   activateGuestAccess(token: string): Promise<{
     reservation: Reservation;
     alreadyActive: boolean;

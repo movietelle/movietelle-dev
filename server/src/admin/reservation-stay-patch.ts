@@ -277,15 +277,7 @@ export async function mergeReservationStayPatch(
     roomTypePayload.baseRate ?? roomPayload.ratePerNight ?? 0,
   );
   const settings = asRecord(snapshot.settings);
-  // `paymentOption` is not stored at the top level on checkout-created
-  // reservations; it lives in the pricing and payment snapshots.
-  const currentRecord = asRecord(currentPayload);
-  const paymentOption =
-    currentRecord.paymentOption === "deposit" ||
-    asRecord(currentRecord.pricingSnapshot).paymentOption === "deposit" ||
-    asRecord(currentRecord.paymentSnapshot).option === "deposit"
-      ? ("deposit" as const)
-      : ("full" as const);
+  const paymentOption = "full" as const;
   const pricing = calculateStayPricing({
     hourlyRate,
     checkIn,

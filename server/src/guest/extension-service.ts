@@ -5,7 +5,11 @@ import {
   type ExtensionQuote,
   type ExtensionApplied,
 } from "../extensions/extension-service.js";
-import { parseExtensionHours } from "../extensions/extension-options.js";
+import {
+  parseExtensionHours,
+  parseExtensionPaymentMethod,
+  parseExtensionPaymentOutcome,
+} from "../extensions/extension-options.js";
 import { loadCheckInRow } from "../repositories/guest-check-in.js";
 import {
   bookingErrorMessages,
@@ -108,10 +112,22 @@ export async function extendGuestStay(
         "Choose a whole-hour extension duration between 1 and 720 hours.",
       );
     }
-    const result = await extendReservation(loaded.context, hours, {
-      source: "guest",
-      name: "Guest portal",
-    });
+    const paymentMethod = parseExtensionPaymentMethod(body);
+    if (paymentMethod === null) {
+      return failure(400, "invalid", "Choose a valid payment method.");
+    }
+    const result = await extendReservation(
+      loaded.context,
+      hours,
+      {
+        source: "guest",
+        name: "Guest portal",
+      },
+      {
+        method: paymentMethod,
+        outcome: parseExtensionPaymentOutcome(body),
+      },
+    );
     if (!result.ok) {
       return failure(result.status, result.code, result.message);
     }

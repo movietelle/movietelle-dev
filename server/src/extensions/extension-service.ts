@@ -1,6 +1,12 @@
-import { netPaid, summarizePaidAmount } from "../admin/payment-summary.js";
+import { netPaid } from "../admin/payment-summary.js";
 import { snapshotForAvailability } from "../admin/reservation-stay-patch.js";
 import { isPhysicalRoomAvailable } from "../booking/availability.js";
+import { processSimulatedPayment } from "../booking/payment.js";
+import { bookingId } from "../booking/records.js";
+import type {
+  PaymentMethod,
+  SimulatedPaymentOutcome,
+} from "../booking/types.js";
 import { calculateStayPricing } from "../booking/pricing.js";
 import {
   DEFAULT_MINIMUM_BOOKING_HOURS,
@@ -10,6 +16,10 @@ import {
 } from "../lib/dates.js";
 import { asArray, asRecord } from "../lib/unknown.js";
 import { findRoomTypePayload } from "../repositories/admin-reservation-stay.js";
+import {
+  upsertPaymentPayload,
+  upsertPaymentTransactionPayload,
+} from "../repositories/booking-checkout.js";
 import {
   expireStaleHoldLocks,
   syncReservationStayLock,
@@ -86,6 +96,12 @@ export type ExtensionApplied = {
   additionalCost: number;
   newTotal: number;
   balance: number;
+  chargedAmount: number;
+};
+
+export type ExtensionPayment = {
+  method: PaymentMethod;
+  outcome?: SimulatedPaymentOutcome;
 };
 
 export type ExtensionActor = {
@@ -124,7 +140,7 @@ type PricingBasis = {
     depositPolicy: "percentage" | "fixed";
     depositValue: number;
   };
-  paymentOption: "full" | "deposit";
+  paymentOption: "full";
 };
 
 async function loadPricingBasis(ctx: ExtensionContext): Promise<PricingBasis> {
@@ -138,13 +154,7 @@ async function loadPricingBasis(ctx: ExtensionContext): Promise<PricingBasis> {
     roomTypePayload.baseRate ?? ctx.roomPayload.ratePerNight ?? 0,
   );
   const settings = asRecord(snapshot.settings);
-  const paymentOption =
-    ctx.reservationPayload.paymentOption === "deposit" ||
-    asRecord(ctx.reservationPayload.pricingSnapshot).paymentOption ===
-      "deposit" ||
-    asRecord(ctx.reservationPayload.paymentSnapshot).option === "deposit"
-      ? "deposit"
-      : "full";
+  const paymentOption = "full" as const;
   return {
     snapshot,
     hourlyRate,
@@ -239,6 +249,7 @@ export async function extendReservation(
   ctx: ExtensionContext,
   requestedHours: number,
   actor: ExtensionActor,
+  payment: ExtensionPayment = { method: "GCash", outcome: "success" },
 ): Promise<ExtensionResult<ExtensionApplied>> {
   const stateError = ensureExtendable(ctx);
   if (stateError) {
@@ -295,19 +306,61 @@ export async function extendReservation(
   const currentTotal = Number(currentPayload.totalAmount ?? 0);
   const additionalCost = Math.max(0, pricing.total - currentTotal);
 
-  // Payments already collected carry over; the extension adds to the balance
-  // instead of charging again. No payment is processed here.
+  // Extensions are paid in full upfront: the amount due is the new total
+  // minus everything already collected (which also clears any legacy
+  // balance), so a successful extension always leaves a zero balance.
   const reservationPayments = asArray<unknown>(basis.snapshot.payments)
-    .map((payment) => asRecord(payment))
-    .filter((payment) => payment.reservationId === ctx.reservationId);
+    .map((existing) => asRecord(existing))
+    .filter((existing) => existing.reservationId === ctx.reservationId);
   const paidAmount = reservationPayments.length
     ? netPaid(reservationPayments)
     : Math.max(0, currentTotal - Number(currentPayload.balance ?? 0));
-  const { balance, paymentStatus } = summarizePaidAmount(
-    pricing.total,
-    paidAmount,
-    String(currentPayload.paymentStatus ?? "pending"),
-  );
+  const chargedAmount = Math.max(0, pricing.total - paidAmount);
+  const balance = 0;
+  const paymentStatus = "paid";
+  const extensionId = `ext_${ctx.reservationId}_${Date.now()}`;
+
+  let paymentRecord: Record<string, unknown> | null = null;
+  let transactionRecord: Record<string, unknown> | null = null;
+  if (chargedAmount > 0) {
+    const charge = await processSimulatedPayment({
+      attemptId: extensionId,
+      amount: chargedAmount,
+      currency: "PHP",
+      method: payment.method,
+      description: `Stay extension payment for reservation ${ctx.reservationId}`,
+      outcome: payment.outcome ?? "success",
+    });
+    if (charge.state !== "SUCCEEDED") {
+      return failure(
+        402,
+        "invalid",
+        "Payment could not be completed, so the extension was not applied. Try again.",
+      );
+    }
+    paymentRecord = {
+      id: bookingId("pay"),
+      reservationId: ctx.reservationId,
+      amount: chargedAmount,
+      method: payment.method,
+      status: "paid",
+      paidAt: charge.processedAt,
+      reference: charge.reference,
+      refundedAmount: 0,
+    };
+    transactionRecord = {
+      id: bookingId("txn"),
+      attemptId: extensionId,
+      reservationId: ctx.reservationId,
+      kind: "charge",
+      state: "SUCCEEDED",
+      amount: chargedAmount,
+      method: payment.method,
+      reference: charge.reference,
+      refundedAmount: 0,
+      note: "Extension paid in full upfront.",
+    };
+  }
 
   // Extend smart-lock validity when a passcode was issued. The payload field
   // is always extended; the provider call below is best-effort.
@@ -328,7 +381,7 @@ export async function extendReservation(
   }
 
   const extension: StayExtensionRecord = {
-    id: `ext_${ctx.reservationId}_${Date.now()}`,
+    id: extensionId,
     hours: requestedHours,
     previousCheckOut: ctx.checkOut,
     checkOut: newCheckOut,
@@ -363,6 +416,20 @@ export async function extendReservation(
       remainingBalance: pricing.remainingBalance,
       capturedAt: nowIso,
     },
+    paymentSnapshot: {
+      ...asRecord(currentPayload.paymentSnapshot),
+      ...(paymentRecord ? { method: payment.method } : {}),
+      option: "full",
+      amountPaid: paidAmount + chargedAmount,
+      remainingBalance: 0,
+      status: paymentStatus,
+      reference: paymentRecord
+        ? String(paymentRecord.reference)
+        : asRecord(currentPayload.paymentSnapshot).reference,
+      paidAt: paymentRecord
+        ? String(paymentRecord.paidAt)
+        : asRecord(currentPayload.paymentSnapshot).paidAt,
+    },
     extensions: [...previousExtensions, extension],
     ...(accessPasscodeValidUntil ? { accessPasscodeValidUntil } : {}),
   };
@@ -387,6 +454,12 @@ export async function extendReservation(
       });
       if (!saved) {
         throw new ExtensionVersionConflict();
+      }
+      if (paymentRecord) {
+        await upsertPaymentPayload(client, paymentRecord);
+      }
+      if (transactionRecord) {
+        await upsertPaymentTransactionPayload(client, transactionRecord);
       }
     });
   } catch (error) {
@@ -440,6 +513,7 @@ export async function extendReservation(
       additionalCost,
       newTotal: pricing.total,
       balance,
+      chargedAmount,
     },
   };
 }

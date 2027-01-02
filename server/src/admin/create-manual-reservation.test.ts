@@ -14,7 +14,7 @@ describe("parseManualReservationInput", () => {
       email: "maria@example.com",
       phone: "+63 917 555 0101",
     },
-    paymentStatus: "partial",
+    paymentStatus: "paid",
     paymentMethod: "GCash",
     amountPaid: 1500,
     specialRequests: "Late check-in",

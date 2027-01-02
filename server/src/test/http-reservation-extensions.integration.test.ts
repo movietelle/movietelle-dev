@@ -128,11 +128,11 @@ if (!databaseUrl) {
       assert.equal(fourHour!.available, true);
       assert.equal(fourHour!.additionalCost, 6000);
 
-      // Guest confirms the extension.
+      // Guest confirms the extension and pays the additional cost upfront.
       const extended = await httpJson(
         baseUrl,
         `/api/guest/check-in/${token}/extend`,
-        { method: "POST", body: { hours: 4 } },
+        { method: "POST", body: { hours: 4, paymentMethod: "GCash" } },
       );
       assert.equal(extended.status, 200);
       const extendedBody = extended.body as {
@@ -145,14 +145,30 @@ if (!databaseUrl) {
         };
         extension: { hours: number; additionalCost: number };
         additionalCost: number;
+        chargedAmount: number;
       };
       assert.equal(extendedBody.reservation.checkOut, "2032-08-10T22:00");
       assert.equal(extendedBody.reservation.totalAmount, 12000);
-      assert.equal(extendedBody.reservation.balance, 6000);
-      assert.equal(extendedBody.reservation.paymentStatus, "partial");
+      assert.equal(extendedBody.reservation.balance, 0);
+      assert.equal(extendedBody.reservation.paymentStatus, "paid");
+      assert.equal(extendedBody.chargedAmount, 6000);
       assert.equal(extendedBody.extension.hours, 4);
       assert.equal(extendedBody.additionalCost, 6000);
       assert.equal(extendedBody.reservation.extensions.length, 1);
+
+      // The extension charge was recorded as its own paid payment.
+      const extensionPayments = await pool.query<{
+        amount: number;
+        status: string;
+      }>(
+        `SELECT (payload->>'amount')::int AS amount, payload->>'status' AS status
+         FROM payments
+         WHERE reservation_id = $1 AND (payload->>'amount')::int = 6000`,
+        [reservationId],
+      );
+      // Original stay payment plus the extension charge, both ₱6,000 paid.
+      assert.equal(extensionPayments.rows.length, 2);
+      assert.ok(extensionPayments.rows.every((row) => row.status === "paid"));
 
       // The authoritative inventory lock moved with the check-out.
       const lock = await pool.query<{ check_out: string }>(
@@ -184,10 +200,19 @@ if (!databaseUrl) {
       );
       assert.equal(staffExtend.status, 200);
       const staffBody = staffExtend.body as {
-        reservation: { checkOut: string; extensions: unknown[] };
+        reservation: {
+          checkOut: string;
+          extensions: unknown[];
+          balance: number;
+          paymentStatus: string;
+        };
+        chargedAmount: number;
       };
       assert.equal(staffBody.reservation.checkOut, "2032-08-10T23:00");
       assert.equal(staffBody.reservation.extensions.length, 2);
+      assert.equal(staffBody.chargedAmount, 1500);
+      assert.equal(staffBody.reservation.balance, 0);
+      assert.equal(staffBody.reservation.paymentStatus, "paid");
 
       // A room block the next day makes a 24h extension conflict.
       await pool.query(
@@ -223,6 +248,14 @@ if (!databaseUrl) {
         { method: "POST", body: { hours: "all day" } },
       );
       assert.equal(notNumber.status, 400);
+
+      // An unknown payment method is rejected before anything is charged.
+      const badMethod = await httpJson(
+        baseUrl,
+        `/api/guest/check-in/${token}/extend`,
+        { method: "POST", body: { hours: 1, paymentMethod: "Crypto" } },
+      );
+      assert.equal(badMethod.status, 400);
     });
   });
 }

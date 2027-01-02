@@ -1,4 +1,4 @@
-export type PaymentOption = "full" | "deposit";
+export type PaymentOption = "full";
 
 export type PaymentMethod = "GCash" | "QR Ph";
 

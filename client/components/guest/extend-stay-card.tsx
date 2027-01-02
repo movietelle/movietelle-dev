@@ -2,13 +2,19 @@
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Field } from "@/components/ui/field";
+import { Select } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import {
   extendGuestStay,
   fetchGuestExtensionOptions,
 } from "@/controllers/guest-controller";
-import type { ExtensionOption, Reservation } from "@/controllers/domain-types";
+import type {
+  ExtensionOption,
+  PaymentMethod,
+  Reservation,
+} from "@/controllers/domain-types";
 import { userFacingError } from "@/lib/api-error";
 import { formatDateTime } from "@/lib/dates";
 import { formatCurrency } from "@/lib/format";
@@ -28,6 +34,7 @@ export function ExtendStayCard({
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [selectedHours, setSelectedHours] = useState<number | null>(null);
+  const [method, setMethod] = useState<PaymentMethod>("GCash");
   const [extending, setExtending] = useState(false);
   const [justExtendedTo, setJustExtendedTo] = useState<string | null>(null);
 
@@ -61,11 +68,15 @@ export function ExtendStayCard({
     }
     setExtending(true);
     try {
-      const result = await extendGuestStay(token, effectiveSelectedHours);
+      const result = await extendGuestStay(
+        token,
+        effectiveSelectedHours,
+        method,
+      );
       setJustExtendedTo(result.reservation.checkOut);
       setSelectedHours(null);
       toast.success("Stay extended", {
-        description: `Your new check-out is ${formatDateTime(result.reservation.checkOut)}. Any extra balance is settled with the property.`,
+        description: `Paid ${formatCurrency(result.chargedAmount)} in full upfront. Your new check-out is ${formatDateTime(result.reservation.checkOut)}.`,
       });
       await Promise.all([
         queryClient.invalidateQueries({
@@ -170,6 +181,25 @@ export function ExtendStayCard({
             })}
           </div>
 
+          <Field
+            label="Payment method"
+            htmlFor="extend-payment-method"
+            className="mt-4"
+            hint="Simulated payment only. The extension charge is paid in full upfront — no balance remains."
+          >
+            <Select
+              id="extend-payment-method"
+              value={method}
+              disabled={extending}
+              onChange={(event) =>
+                setMethod(event.target.value as PaymentMethod)
+              }
+            >
+              <option value="GCash">GCash</option>
+              <option value="QR Ph">QR Ph</option>
+            </Select>
+          </Field>
+
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
             <p className="text-[11px] leading-5 text-muted">
               {selected ? (
@@ -183,7 +213,10 @@ export function ExtendStayCard({
                   <span className="font-medium text-ink">
                     {formatCurrency(selected.additionalCost)}
                   </span>{" "}
-                  · no payment taken now
+                  · new total{" "}
+                  <span className="font-medium text-ink">
+                    {formatCurrency(selected.newTotal)}
+                  </span>
                 </>
               ) : (
                 "Select a duration to see the updated total."
@@ -199,7 +232,11 @@ export function ExtendStayCard({
               onClick={() => void handleConfirm()}
             >
               {!extending ? <Plus className="size-3.5" aria-hidden /> : null}
-              {extending ? "Extending…" : "Confirm extension"}
+              {extending
+                ? "Processing payment…"
+                : selected
+                  ? `Pay ${formatCurrency(selected.additionalCost)} & extend`
+                  : "Confirm extension"}
             </Button>
           </div>
         </>

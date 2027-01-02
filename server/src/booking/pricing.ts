@@ -22,44 +22,27 @@ export interface StayPricing {
   remainingBalance: number;
 }
 
-function configuredDepositAmount(
-  total: number,
-  settings: AppSettingsForPricing,
-): number {
-  const raw =
-    settings.depositPolicy === "fixed"
-      ? settings.depositValue
-      : total * (settings.depositValue / 100);
-  return Math.min(total, Math.max(0, Math.round(raw)));
-}
-
-export function depositIsAvailable(
-  total: number,
-  settings: AppSettingsForPricing,
-): boolean {
-  const deposit = configuredDepositAmount(total, settings);
-  return deposit > 0 && deposit < total;
-}
-
 export function calculateStayPricing({
   hourlyRate,
   checkIn,
   checkOut,
   settings,
-  paymentOption,
 }: {
   hourlyRate: number;
   checkIn: string;
   checkOut: string;
   settings: AppSettingsForPricing;
-  paymentOption: PaymentOption;
+  paymentOption?: PaymentOption;
 }): StayPricing {
   const hours = hoursBetween(checkIn, checkOut);
   const subtotal = hourlyRate * hours;
   const taxAmount = Math.round(subtotal * (settings.taxRatePercent / 100));
   const total = subtotal + taxAmount;
-  const depositAmount = configuredDepositAmount(total, settings);
-  const dueNow = paymentOption === "deposit" ? depositAmount : total;
+  // Bookings are paid in full upfront; there is no partial-payment option.
+  // `depositAmount` is kept at the total for snapshot compatibility.
+  const depositAmount = total;
+  const dueNow = total;
+  const paymentOption: PaymentOption = "full";
   return {
     hours,
     hourlyRate,

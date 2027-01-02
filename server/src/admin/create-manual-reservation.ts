@@ -49,8 +49,7 @@ export async function createManualReservationInOrganization(input: {
       }
 
       const settings = mergeWorkspaceSettings(ctx.settings);
-      const paymentOption =
-        booking.paymentStatus === "partial" ? "deposit" : "full";
+      const paymentOption = "full" as const;
       const pricing = calculateStayPricing({
         hourlyRate: nightlyRate,
         checkIn: booking.checkIn,
@@ -60,32 +59,12 @@ export async function createManualReservationInOrganization(input: {
       });
 
       const totalAmount = pricing.total;
-      let paidAmount = 0;
-      if (booking.paymentStatus === "paid") {
-        paidAmount = totalAmount;
-      } else if (booking.paymentStatus === "partial") {
-        const target =
-          booking.amountPaid !== undefined
-            ? booking.amountPaid
-            : pricing.depositAmount;
-        if (target <= 0 || target >= totalAmount) {
-          return {
-            ok: false,
-            status: 400,
-            message:
-              "For a partial payment, enter an amount greater than 0 and less than the stay total.",
-          };
-        }
-        paidAmount = target;
-      }
+      // Desk bookings are paid in full upfront or left unpaid (pending).
+      const paidAmount = booking.paymentStatus === "paid" ? totalAmount : 0;
 
       const remainingBalance = Math.max(0, totalAmount - paidAmount);
       const resolvedPaymentStatus =
-        paidAmount >= totalAmount && totalAmount > 0
-          ? "paid"
-          : paidAmount > 0
-            ? "partial"
-            : "pending";
+        paidAmount >= totalAmount && totalAmount > 0 ? "paid" : "pending";
 
       const createdAt = new Date().toISOString();
       const code = bookingReference(ctx.existingRefs);
@@ -181,10 +160,7 @@ export async function createManualReservationInOrganization(input: {
               method: booking.paymentMethod,
               reference,
               createdAt,
-              note:
-                resolvedPaymentStatus === "partial"
-                  ? "Manual deposit recorded at desk."
-                  : "Manual full payment recorded at desk.",
+              note: "Manual full payment recorded at desk.",
             }
           : null;
 

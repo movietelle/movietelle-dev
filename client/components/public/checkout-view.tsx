@@ -282,9 +282,9 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
                   <CreditCard className="size-4 text-primary" aria-hidden />
                   <span>
                     <strong className="block text-ink">
-                      <Skeleton>₱6,000 due now</Skeleton>
+                      <Skeleton>₱6,000 paid upfront</Skeleton>
                     </strong>
-                    <Skeleton>₱0 later</Skeleton>
+                    <Skeleton>Paid in full</Skeleton>
                   </span>
                 </span>
               </CardBody>
@@ -677,9 +677,7 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
                   <strong className="block text-ink">
                     {formatCurrency(displayedPricing.dueNow)} paid upfront
                   </strong>
-                  {displayedPricing.remainingBalance > 0
-                    ? `${formatCurrency(displayedPricing.remainingBalance)} later`
-                    : "Paid in full"}
+                  Paid in full upfront
                 </span>
               </span>
             </CardBody>
@@ -924,16 +922,6 @@ export function CheckoutView({ roomTypeId }: { roomTypeId: string }) {
                         {formatCurrency(activeAttempt.pricing.dueNow)}
                       </span>
                     </div>
-                    {activeAttempt.pricing.remainingBalance > 0 ? (
-                      <div className="flex items-center justify-between gap-3 text-xs">
-                        <span className="text-muted">Remaining balance</span>
-                        <span className="text-ink">
-                          {formatCurrency(
-                            activeAttempt.pricing.remainingBalance,
-                          )}
-                        </span>
-                      </div>
-                    ) : null}
                   </div>
 
                   {holdInactive ? (

@@ -34,23 +34,11 @@ export function PricingSummary({
       {showPayment ? (
         <div className="mt-3 space-y-2 rounded-control bg-canvas px-3 py-3">
           <div className="flex items-center justify-between gap-3 text-xs text-muted">
-            <span>
-              {pricing.remainingBalance > 0
-                ? "Partial payment"
-                : "Paid in full upfront"}
-            </span>
+            <span>Paid in full upfront</span>
             <span className="font-semibold text-ink">
               {formatCurrency(pricing.dueNow)}
             </span>
           </div>
-          {pricing.remainingBalance > 0 ? (
-            <div className="flex items-center justify-between gap-3 text-xs text-muted">
-              <span>Remaining balance</span>
-              <span className="text-ink">
-                {formatCurrency(pricing.remainingBalance)}
-              </span>
-            </div>
-          ) : null}
         </div>
       ) : null}
     </div>

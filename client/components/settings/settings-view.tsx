@@ -45,78 +45,63 @@ const settingsNavGroups: ReadonlyArray<{
 
 const allNavItems = settingsNavGroups.flatMap((group) => group.items);
 
-const settingsSchema = z
-  .object({
-    propertyName: z.string().trim().min(2, "Enter a portfolio name."),
-    supportEmail: z
-      .string()
-      .trim()
-      .toLowerCase()
-      .refine(
-        (value) => value === "" || isStrictEmail(value),
-        "Enter a valid support email (e.g. support@domain.com).",
-      ),
-    supportPhone: z
-      .string()
-      .trim()
-      .refine(
-        (value) => value === "" || isStrictInternationalPhone(value),
-        "Use country code + digits (e.g. +63 917 555 0101).",
-      ),
-    requireIdUpload: z.boolean(),
-    autoReleaseAccess: z.boolean(),
-    registrationReminderHours: z
-      .number({ error: "Enter a number of hours." })
-      .int("Use whole hours.")
-      .min(0, "Use zero or more hours.")
-      .max(168, "Use 168 hours or fewer."),
-    checkOutReminderHours: z
-      .number({ error: "Enter a number of hours." })
-      .int("Use whole hours.")
-      .min(0, "Use zero or more hours.")
-      .max(72, "Use 72 hours or fewer."),
-    notifications: z.object({
-      newRegistration: z.boolean(),
-      arrival: z.boolean(),
-      payment: z.boolean(),
-      housekeeping: z.boolean(),
-    }),
-    depositPolicy: z.enum(["percentage", "fixed"]),
-    depositValue: z
-      .number({ error: "Enter a payment setting value." })
-      .min(0, "Payment setting cannot be negative.")
-      .max(1_000_000, "Payment setting cannot exceed 1,000,000."),
-    holdMinutes: z
-      .number({ error: "Enter a hold duration." })
-      .int("Use whole minutes.")
-      .min(5, "Use at least 5 minutes.")
-      .max(120, "Use 120 minutes or fewer."),
-    minimumHours: z
-      .number({ error: "Enter a minimum booking duration." })
-      .int("Use whole hours.")
-      .min(1, "Use at least 1 hour.")
-      .max(24, "Use 24 hours or fewer."),
-    taxRatePercent: z
-      .number({ error: "Enter a tax rate." })
-      .min(0, "Tax cannot be negative.")
-      .max(40, "Use 40% or less."),
-    cancellationPolicy: z
-      .string()
-      .trim()
-      .refine(
-        (value) => value === "" || value.length >= 20,
-        "Describe the cancellation policy in at least 20 characters (or leave blank).",
-      ),
-  })
-  .superRefine((values, ctx) => {
-    if (values.depositPolicy === "percentage" && values.depositValue > 100) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["depositValue"],
-        message: "Percentage cannot exceed 100%.",
-      });
-    }
-  });
+const settingsSchema = z.object({
+  propertyName: z.string().trim().min(2, "Enter a portfolio name."),
+  supportEmail: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .refine(
+      (value) => value === "" || isStrictEmail(value),
+      "Enter a valid support email (e.g. support@domain.com).",
+    ),
+  supportPhone: z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === "" || isStrictInternationalPhone(value),
+      "Use country code + digits (e.g. +63 917 555 0101).",
+    ),
+  requireIdUpload: z.boolean(),
+  autoReleaseAccess: z.boolean(),
+  registrationReminderHours: z
+    .number({ error: "Enter a number of hours." })
+    .int("Use whole hours.")
+    .min(0, "Use zero or more hours.")
+    .max(168, "Use 168 hours or fewer."),
+  checkOutReminderHours: z
+    .number({ error: "Enter a number of hours." })
+    .int("Use whole hours.")
+    .min(0, "Use zero or more hours.")
+    .max(72, "Use 72 hours or fewer."),
+  notifications: z.object({
+    newRegistration: z.boolean(),
+    arrival: z.boolean(),
+    payment: z.boolean(),
+    housekeeping: z.boolean(),
+  }),
+  holdMinutes: z
+    .number({ error: "Enter a hold duration." })
+    .int("Use whole minutes.")
+    .min(5, "Use at least 5 minutes.")
+    .max(120, "Use 120 minutes or fewer."),
+  minimumHours: z
+    .number({ error: "Enter a minimum booking duration." })
+    .int("Use whole hours.")
+    .min(1, "Use at least 1 hour.")
+    .max(24, "Use 24 hours or fewer."),
+  taxRatePercent: z
+    .number({ error: "Enter a tax rate." })
+    .min(0, "Tax cannot be negative.")
+    .max(40, "Use 40% or less."),
+  cancellationPolicy: z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === "" || value.length >= 20,
+      "Describe the cancellation policy in at least 20 characters (or leave blank).",
+    ),
+});
 
 type SettingsFormValues = z.infer<typeof settingsSchema>;
 
@@ -130,8 +115,6 @@ function valuesFromSettings(settings: AppData["settings"]): SettingsFormValues {
     registrationReminderHours: settings.registrationReminderHours,
     checkOutReminderHours: settings.checkOutReminderHours,
     notifications: { ...settings.notifications },
-    depositPolicy: settings.depositPolicy,
-    depositValue: settings.depositValue,
     holdMinutes: settings.holdMinutes,
     minimumHours: settings.minimumHours,
     taxRatePercent: settings.taxRatePercent,

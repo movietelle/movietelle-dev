@@ -110,14 +110,9 @@ export function StaySummary({
           {formatCurrency(reservation.totalAmount)}
         </span>
       </div>
-      {reservation.balance > 0 ? (
-        <div className="mt-2 flex items-center justify-between text-xs">
-          <span className="text-muted">Outstanding balance</span>
-          <span className="font-medium text-warning">
-            {formatCurrency(reservation.balance)}
-          </span>
-        </div>
-      ) : null}
+      <p className="mt-2 text-right text-[11px] text-muted">
+        Paid in full upfront
+      </p>
     </Card>
   );
 }

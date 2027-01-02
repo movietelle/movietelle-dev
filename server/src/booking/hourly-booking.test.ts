@@ -114,14 +114,16 @@ test("pricing multiplies the hourly rate by booked hours", () => {
       depositPolicy: "percentage",
       depositValue: 30,
     },
-    paymentOption: "deposit",
+    paymentOption: "full",
   });
   assert.equal(pricing.hours, 4);
   assert.equal(pricing.subtotal, 2000);
   assert.equal(pricing.taxAmount, 240);
   assert.equal(pricing.total, 2240);
-  assert.equal(pricing.dueNow, 672);
-  assert.equal(pricing.remainingBalance, 1568);
+  // Bookings are charged in full upfront; no balance remains.
+  assert.equal(pricing.paymentOption, "full");
+  assert.equal(pricing.dueNow, 2240);
+  assert.equal(pricing.remainingBalance, 0);
   const snapshot = toPricingSnapshot(pricing, "2032-08-10T00:00:00Z");
   assert.equal(snapshot.hours, 4);
   assert.equal(snapshot.hourlyRate, 500);

@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/form-controls";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { userFacingError } from "@/lib/api-error";
+import { useDiscardChangeGuard } from "@/hooks/use-discard-change-guard";
 import type { Room } from "@/controllers/domain-types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Archive, ArchiveRestore, Trash2 } from "lucide-react";
@@ -108,6 +109,9 @@ export function RoomEditDialog({
     defaultValues: valuesFromRoom(room),
   });
 
+  const { requestClose, confirmDiscardOpen, setConfirmDiscardOpen } =
+    useDiscardChangeGuard({ isDirty, isSubmitting, onClose });
+
   const watchedUseTtlock = Boolean(useWatch({ control, name: "useTtlock" }));
 
   const onSubmit = handleSubmit(async (values) => {
@@ -187,18 +191,6 @@ export function RoomEditDialog({
       });
     }
   });
-
-  const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false);
-  const requestClose = () => {
-    if (confirmDiscardOpen || isSubmitting) {
-      return;
-    }
-    if (isDirty) {
-      setConfirmDiscardOpen(true);
-      return;
-    }
-    onClose();
-  };
 
   return (
     <>

@@ -10,32 +10,13 @@ import {
   type ExtensionQuote,
 } from "../extensions/extension-service.js";
 import { loadStaffReservation } from "../repositories/staff-reservations.js";
-import { getStaffProfile } from "./staff-profile-store.js";
+import { resolveStaffName } from "./staff-name.js";
 
 export type StaffExtensionResult<T> =
   | { ok: true; data: T }
   | { ok: false; status: number; error: { message: string } };
 
 type StaffActor = { userId: string; email: string | null };
-
-async function resolveStaffName(actor: StaffActor): Promise<string> {
-  const profile = await getStaffProfile(actor.userId).catch(() => null);
-  const name = [profile?.firstName, profile?.lastName]
-    .filter((part): part is string => Boolean(part && part.trim()))
-    .join(" ")
-    .trim();
-  if (name) {
-    return name;
-  }
-  const emailPrefix = actor.email
-    ?.split("@")[0]
-    ?.replace(/[._-]+/g, " ")
-    .trim();
-  if (emailPrefix) {
-    return emailPrefix.charAt(0).toUpperCase() + emailPrefix.slice(1);
-  }
-  return "Front desk";
-}
 
 function toContext(
   row: NonNullable<Awaited<ReturnType<typeof loadStaffReservation>>>,
@@ -109,7 +90,7 @@ export async function extendStaffReservation(
       error: { message: "Choose a valid payment method." },
     };
   }
-  const name = await resolveStaffName(actor);
+  const name = await resolveStaffName(actor, "Front desk");
   const context = { ...toContext(row), organizationId };
   const result = await extendReservation(
     context,

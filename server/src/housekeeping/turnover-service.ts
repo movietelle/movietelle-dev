@@ -4,7 +4,7 @@ import {
   completeTaskInOrganization,
   findOpenCheckoutTaskForRoom,
 } from "../repositories/housekeeping-tasks.js";
-import { getStaffProfile } from "../staff/staff-profile-store.js";
+import { resolveStaffName } from "../staff/staff-name.js";
 
 export type TaskActor = {
   userId: string;
@@ -20,25 +20,6 @@ export type TaskTransitionResult =
   | { ok: false; status: number; message: string };
 
 const ALLOWED_STATUSES = new Set(["pending", "in_progress", "done"]);
-
-async function resolveStaffName(actor: TaskActor): Promise<string> {
-  const profile = await getStaffProfile(actor.userId).catch(() => null);
-  const fromProfile = [profile?.firstName, profile?.lastName]
-    .filter((part): part is string => Boolean(part && part.trim()))
-    .join(" ")
-    .trim();
-  if (fromProfile) {
-    return fromProfile;
-  }
-  const emailPrefix = actor.email
-    ?.split("@")[0]
-    ?.replace(/[._-]+/g, " ")
-    .trim();
-  if (emailPrefix) {
-    return emailPrefix.charAt(0).toUpperCase() + emailPrefix.slice(1);
-  }
-  return "Staff member";
-}
 
 export async function transitionTaskStatus(input: {
   taskId: string;
@@ -78,7 +59,7 @@ export async function transitionTaskStatus(input: {
     };
   }
 
-  const actorName = await resolveStaffName(input.actor);
+  const actorName = await resolveStaffName(input.actor, "Staff member");
   const at = new Date().toISOString();
 
   if (input.targetStatus === "in_progress") {

@@ -1,28 +1,8 @@
 import { asRecord } from "../lib/unknown.js";
 import { loadSnapshotRows } from "../repositories/snapshot-rows.js";
 import { mergeWorkspaceSettings } from "../settings/workspace-defaults.js";
+import { emptyAppData } from "./empty-app-data.js";
 import type { AppData, Identified } from "./app-data.js";
-
-function emptySnapshot(): AppData {
-  return {
-    properties: [],
-    roomTypes: [],
-    rooms: [],
-    guests: [],
-    registrations: [],
-    reservations: [],
-    payments: [],
-    checkIns: [],
-    checkOuts: [],
-    activities: [],
-    tasks: [],
-    bookingHolds: [],
-    roomBlocks: [],
-    bookingAttempts: [],
-    paymentTransactions: [],
-    settings: {},
-  };
-}
 
 function dedupeIdentified(entries: Identified[]): Identified[] {
   const byId = new Map<string, Identified>();
@@ -52,7 +32,7 @@ export async function buildAppSnapshot(
     settingsRows,
   } = await loadSnapshotRows(organizationId);
 
-  const next = emptySnapshot();
+  const next = emptyAppData();
   next.roomBlocks = roomBlocks;
   next.roomTypes = roomTypes.map((row) => ({
     ...row.payload,

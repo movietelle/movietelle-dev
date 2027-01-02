@@ -14,6 +14,7 @@ import { useActiveOrganizationRole } from "@/hooks/use-active-organization-role"
 import { useHostDeskHref } from "@/hooks/use-host-desk-href";
 import { usePagination } from "@/hooks/use-pagination";
 import { formatCurrency, formatNumber } from "@/lib/format";
+import { publicationTone } from "@/lib/status-tones";
 import type { PropertyListingStatus } from "@/controllers/domain-types";
 import {
   Building2,
@@ -26,21 +27,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-
-function publicationBadgeTone(
-  status: PropertyListingStatus,
-): "neutral" | "primary" | "success" | "danger" {
-  if (status === "approved") {
-    return "success";
-  }
-  if (status === "pending") {
-    return "primary";
-  }
-  if (status === "rejected") {
-    return "danger";
-  }
-  return "neutral";
-}
 
 function publicationBadgeLabel(status: PropertyListingStatus): string {
   if (status === "approved") {
@@ -261,7 +247,7 @@ export function PropertiesView() {
                         </div>
                         <Badge
                           variant="flat"
-                          tone={publicationBadgeTone(
+                          tone={publicationTone(
                             property.listingStatus ?? "draft",
                           )}
                           className="shrink-0"

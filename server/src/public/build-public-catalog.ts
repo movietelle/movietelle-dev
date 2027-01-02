@@ -8,33 +8,13 @@ import { mergeWorkspaceSettings } from "../settings/workspace-defaults.js";
 import type { AppData, Identified } from "../snapshot/app-data.js";
 import { isPropertyVisibleOnMarketplace } from "../tenancy/listing-status.js";
 import { withoutAccessInstructions } from "./property-access.js";
-
-function emptyCatalog(): AppData {
-  return {
-    properties: [],
-    roomTypes: [],
-    rooms: [],
-    guests: [],
-    registrations: [],
-    reservations: [],
-    payments: [],
-    checkIns: [],
-    checkOuts: [],
-    activities: [],
-    tasks: [],
-    bookingHolds: [],
-    roomBlocks: [],
-    bookingAttempts: [],
-    paymentTransactions: [],
-    settings: {},
-  };
-}
+import { emptyAppData } from "../snapshot/empty-app-data.js";
 
 function assembleCatalogFromRows(
   rows: Omit<PublicCatalogRows, "organizationApproved" | "settingsRows">,
   settingsPayload: Record<string, unknown> | undefined,
 ): AppData {
-  const next = emptyCatalog();
+  const next = emptyAppData();
 
   const publishedProperties = new Map<string, Identified>();
   for (const row of rows.properties) {

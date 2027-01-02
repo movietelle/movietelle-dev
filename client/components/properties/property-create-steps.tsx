@@ -19,6 +19,9 @@ import { useActiveOrganizationSlug } from "@/hooks/use-active-organization-slug"
 import { userFacingError } from "@/lib/api-error";
 import { cn } from "@/lib/cn";
 import { formatCurrency } from "@/lib/format";
+import { scrollToSection } from "@/lib/scroll-to-section";
+import { observeSectionSpy } from "@/lib/section-spy";
+import type { SectionId } from "@/lib/section-ids";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -49,8 +52,6 @@ const INITIAL_STATUS_OPTIONS: {
   { value: "cleaning", label: "Needs cleaning" },
   { value: "maintenance", label: "Out of service" },
 ];
-
-type RoomSectionId = "identity" | "pricing" | "housekeeping";
 
 const roomStepSchema = z.object({
   name: z.string().trim().min(2, "Enter a room name."),
@@ -105,9 +106,9 @@ export function PropertyCreateRoomStep({
 }) {
   const { data, upsertRoom, upsertRoomType } = useAppData();
   const { toast } = useToast();
-  const [activeSection, setActiveSection] = useState<RoomSectionId>("identity");
+  const [activeSection, setActiveSection] = useState<SectionId>("identity");
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const sectionRefs = useRef<Record<RoomSectionId, HTMLElement | null>>({
+  const sectionRefs = useRef<Record<SectionId, HTMLElement | null>>({
     identity: null,
     pricing: null,
     housekeeping: null,
@@ -133,40 +134,7 @@ export function PropertyCreateRoomStep({
     if (!container) {
       return;
     }
-
-    const orderedIds: RoomSectionId[] = ["identity", "pricing", "housekeeping"];
-    const updateActiveSection = () => {
-      if (container.scrollTop <= 8) {
-        setActiveSection("identity");
-        return;
-      }
-      if (
-        container.scrollTop + container.clientHeight >=
-        container.scrollHeight - 8
-      ) {
-        setActiveSection("housekeeping");
-        return;
-      }
-      const containerTop = container.getBoundingClientRect().top;
-      let current: RoomSectionId = "identity";
-      for (const id of orderedIds) {
-        const node = sectionRefs.current[id];
-        if (!node) {
-          continue;
-        }
-        if (node.getBoundingClientRect().top - containerTop <= 72) {
-          current = id;
-        }
-      }
-      setActiveSection(current);
-    };
-
-    container.addEventListener("scroll", updateActiveSection, {
-      passive: true,
-    });
-    return () => {
-      container.removeEventListener("scroll", updateActiveSection);
-    };
+    return observeSectionSpy(container, sectionRefs, setActiveSection);
   }, []);
 
   const [rawName, rawType, rawCapacity, rawRatePerNight, rawStatus] = useWatch({
@@ -207,16 +175,8 @@ export function PropertyCreateRoomStep({
         ? "Out of service"
         : "Ready";
 
-  const scrollToSection = (sectionId: RoomSectionId) => {
-    setActiveSection(sectionId);
-    sectionRefs.current[sectionId]?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
-  };
-
   const navItems: {
-    id: RoomSectionId;
+    id: SectionId;
     label: string;
     mobileLabel: string;
     meta: string;
@@ -309,7 +269,9 @@ export function PropertyCreateRoomStep({
             key={item.id}
             type="button"
             aria-current={activeSection === item.id ? "step" : undefined}
-            onClick={() => scrollToSection(item.id)}
+            onClick={() =>
+              scrollToSection(sectionRefs, setActiveSection, item.id)
+            }
             className={cn(
               "inline-flex shrink-0 items-center gap-1 rounded-control px-2.5 py-1 text-xs font-medium transition-colors",
               activeSection === item.id
@@ -334,7 +296,9 @@ export function PropertyCreateRoomStep({
                 key={item.id}
                 type="button"
                 aria-current={active ? "step" : undefined}
-                onClick={() => scrollToSection(item.id)}
+                onClick={() =>
+                  scrollToSection(sectionRefs, setActiveSection, item.id)
+                }
                 className={cn(
                   "flex w-full items-center justify-between gap-2 rounded-control border-l-2 px-3 py-2 text-left text-xs transition-colors",
                   active

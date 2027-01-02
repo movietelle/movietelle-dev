@@ -11,14 +11,16 @@ import { Input, Select, Textarea } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { userFacingError } from "@/lib/api-error";
 import { cn } from "@/lib/cn";
+import { scrollToSection } from "@/lib/scroll-to-section";
+import { observeSectionSpy } from "@/lib/section-spy";
+import type { SectionId } from "@/lib/section-ids";
+import { useDiscardChangeGuard } from "@/hooks/use-discard-change-guard";
 import type { Room, RoomStatus, RoomType } from "@/controllers/domain-types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, CheckCircle2, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
-
-type SectionId = "identity" | "pricing" | "housekeeping";
 
 const ROOM_AMENITY_OPTIONS = [
   "Wi-Fi",
@@ -152,7 +154,6 @@ export function RoomCreateDialog({
   const { data, upsertRoom, upsertRoomType } = useAppData();
   const { toast } = useToast();
   const [activeSection, setActiveSection] = useState<SectionId>("identity");
-  const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<Record<SectionId, HTMLElement | null>>({
     identity: null,
@@ -173,6 +174,9 @@ export function RoomCreateDialog({
     defaultValues: emptyRoomValues(defaultPropertyId),
   });
 
+  const { requestClose, confirmDiscardOpen, setConfirmDiscardOpen } =
+    useDiscardChangeGuard({ isDirty, isSubmitting, onClose });
+
   useEffect(() => {
     if (open) {
       reset(emptyRoomValues(defaultPropertyId));
@@ -184,40 +188,7 @@ export function RoomCreateDialog({
     if (!open || !container) {
       return;
     }
-
-    const orderedIds: SectionId[] = ["identity", "pricing", "housekeeping"];
-    const updateActiveSection = () => {
-      if (container.scrollTop <= 8) {
-        setActiveSection("identity");
-        return;
-      }
-      if (
-        container.scrollTop + container.clientHeight >=
-        container.scrollHeight - 8
-      ) {
-        setActiveSection("housekeeping");
-        return;
-      }
-      const containerTop = container.getBoundingClientRect().top;
-      let current: SectionId = "identity";
-      for (const id of orderedIds) {
-        const node = sectionRefs.current[id];
-        if (!node) {
-          continue;
-        }
-        if (node.getBoundingClientRect().top - containerTop <= 72) {
-          current = id;
-        }
-      }
-      setActiveSection(current);
-    };
-
-    container.addEventListener("scroll", updateActiveSection, {
-      passive: true,
-    });
-    return () => {
-      container.removeEventListener("scroll", updateActiveSection);
-    };
+    return observeSectionSpy(container, sectionRefs, setActiveSection);
   }, [open]);
 
   const [
@@ -277,14 +248,6 @@ export function RoomCreateDialog({
         ? "Out of service"
         : "Ready";
 
-  const scrollToSection = (sectionId: SectionId) => {
-    setActiveSection(sectionId);
-    sectionRefs.current[sectionId]?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
-  };
-
   const navItems: {
     id: SectionId;
     label: string;
@@ -315,17 +278,6 @@ export function RoomCreateDialog({
   ];
 
   const hasProperties = data.properties.length > 0;
-
-  const requestClose = () => {
-    if (confirmDiscardOpen || isSubmitting) {
-      return;
-    }
-    if (isDirty) {
-      setConfirmDiscardOpen(true);
-      return;
-    }
-    onClose();
-  };
 
   const onSubmit = handleSubmit(async (values) => {
     try {
@@ -415,7 +367,9 @@ export function RoomCreateDialog({
                   key={item.id}
                   type="button"
                   aria-current={activeSection === item.id ? "step" : undefined}
-                  onClick={() => scrollToSection(item.id)}
+                  onClick={() =>
+                    scrollToSection(sectionRefs, setActiveSection, item.id)
+                  }
                   className={cn(
                     "inline-flex shrink-0 items-center gap-1 rounded-control px-2.5 py-1 text-xs font-medium transition-colors",
                     activeSection === item.id
@@ -440,7 +394,9 @@ export function RoomCreateDialog({
                       key={item.id}
                       type="button"
                       aria-current={active ? "step" : undefined}
-                      onClick={() => scrollToSection(item.id)}
+                      onClick={() =>
+                        scrollToSection(sectionRefs, setActiveSection, item.id)
+                      }
                       className={cn(
                         "flex w-full items-center justify-between gap-2 rounded-control border-l-2 px-3 py-2 text-left text-xs transition-colors",
                         active

@@ -1,3 +1,18 @@
+export function publicationTone(
+  status: string,
+): "neutral" | "primary" | "success" | "danger" {
+  if (status === "approved") {
+    return "success";
+  }
+  if (status === "pending") {
+    return "primary";
+  }
+  if (status === "rejected") {
+    return "danger";
+  }
+  return "neutral";
+}
+
 export function paymentTextTone(status: string): string {
   switch (status) {
     case "partial":

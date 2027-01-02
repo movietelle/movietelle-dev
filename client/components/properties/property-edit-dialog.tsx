@@ -12,12 +12,13 @@ import { Switch } from "@/components/ui/form-controls";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { useToast } from "@/components/ui/toast";
+import { useDiscardChangeGuard } from "@/hooks/use-discard-change-guard";
 import type { Property } from "@/controllers/domain-types";
 import { userFacingError } from "@/lib/api-error";
 import { isStrictInternationalPhone, isStrictPersonName } from "@/lib/phone";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Save } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
@@ -109,7 +110,6 @@ export function PropertyEditDialog({
 }) {
   const { upsertProperty } = useAppData();
   const { toast } = useToast();
-  const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false);
   const {
     register,
     control,
@@ -121,6 +121,9 @@ export function PropertyEditDialog({
     mode: "onBlur",
     defaultValues: valuesFromProperty(property),
   });
+
+  const { requestClose, confirmDiscardOpen, setConfirmDiscardOpen } =
+    useDiscardChangeGuard({ isDirty, isSubmitting, onClose });
 
   const wasOpenRef = useRef(false);
   const lastPropertyIdRef = useRef(property.id);
@@ -149,17 +152,6 @@ export function PropertyEditDialog({
   const watchedReqId = rawReqId ?? true;
   const watchedReqPay = rawReqPay ?? true;
   const watchedHours = rawHours ?? 0;
-
-  const requestClose = () => {
-    if (confirmDiscardOpen || isSubmitting) {
-      return;
-    }
-    if (isDirty) {
-      setConfirmDiscardOpen(true);
-      return;
-    }
-    onClose();
-  };
 
   const onSubmit = handleSubmit(async (values) => {
     try {

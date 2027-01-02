@@ -11,6 +11,7 @@ import { ListErrorState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { userFacingError } from "@/lib/api-error";
+import { publicationTone } from "@/lib/status-tones";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, CheckCircle2, Circle } from "lucide-react";
@@ -20,21 +21,6 @@ import {
   resubmitPropertyPublication,
   submitPropertyPublication,
 } from "@/controllers/property-publication-controller";
-
-function statusTone(
-  status: string,
-): "neutral" | "primary" | "success" | "danger" {
-  if (status === "approved") {
-    return "success";
-  }
-  if (status === "pending") {
-    return "primary";
-  }
-  if (status === "rejected") {
-    return "danger";
-  }
-  return "neutral";
-}
 
 function statusLabel(status: string): string {
   switch (status) {
@@ -149,7 +135,7 @@ export function PropertyPublicationPanel({
               <h2 className="font-heading text-lg font-normal text-ink">
                 Marketplace publication
               </h2>
-              <Badge variant="flat" tone={statusTone(data.listingStatus)}>
+              <Badge variant="flat" tone={publicationTone(data.listingStatus)}>
                 {statusLabel(data.listingStatus)}
               </Badge>
             </div>

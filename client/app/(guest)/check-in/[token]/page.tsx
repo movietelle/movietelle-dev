@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: "Guest registration",
+  robots: { index: false, follow: false },
 };
 
 async function WizardContent({

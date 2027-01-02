@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: "Guest check-out",
+  robots: { index: false, follow: false },
 };
 
 async function FlowContent({ params }: { params: Promise<{ token: string }> }) {

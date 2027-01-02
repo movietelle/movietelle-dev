@@ -6,6 +6,7 @@ import { Suspense } from "react";
 export const metadata: Metadata = {
   title: "Booking confirmed",
   description: "Your Movietelle booking confirmation.",
+  robots: { index: false, follow: false },
 };
 
 async function Content({ params }: { params: Promise<{ token: string }> }) {
